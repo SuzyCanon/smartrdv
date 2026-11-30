@@ -1,0 +1,12 @@
+# Failles connues volontairement ignorées par OSV-Scanner, avec la raison et une date limite.
+# Après la date, le contrôle redevient rouge et il faut décider à nouveau.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-01-15
+reason = "glob (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-15
+reason = "minimatch (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production"

@@ -1,0 +1,4 @@
+# Les « espaces de travail » du monorepo : chaque dossier listé ici est un paquet à part.
+packages:
+  - "apps/*"
+  - "packages/*"
