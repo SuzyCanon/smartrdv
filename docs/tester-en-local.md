@@ -67,6 +67,18 @@ Invoke-RestMethod "http://localhost:3000/medecins?specialite=1&region=centre"
 
 L'API reconnaît le patient grâce à l'en-tête `x-patient-id` (identification **provisoire**, refusée en production).
 
+## 7. Essayer le site (pages du patient)
+
+Dans un **deuxième** terminal (l'API doit rester démarrée dans le premier) :
+
+```powershell
+pnpm --filter @smartrdv/web dev          # le site écoute sur http://localhost:3001
+```
+
+Ouvrez http://localhost:3001, cliquez sur « changer » dans le bandeau jaune « Mode démo » et choisissez Awa ou Brice.
+Ensuite : recherche (Cardiologie, Centre), fiche du médecin, choix d'un créneau, écran de paiement, « Mes rendez-vous ».
+Le mode démo n'existe qu'en développement : il disparaît dès que le site tourne en production.
+
 ## Problèmes fréquents
 
 - `DATABASE_URL manquante` : la ligne `$env:DATABASE_URL = …` n'a pas été tapée dans CE terminal.
