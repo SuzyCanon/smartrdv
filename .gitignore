@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+coverage/
+.turbo/
+*.log
+# Jamais de secrets dans le dépôt (voir le plan DevSecOps)
+.env
+.env.*
+*.tsbuildinfo
+next-env.d.ts

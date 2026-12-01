@@ -1,0 +1,67 @@
+# =====================================================================
+# CI (intégration continue) de SmartRDV avec GitHub Actions.
+# Elle tourne à chaque pull request (demande de fusion) et sur la branche main.
+# Si une étape échoue, la pull request ne doit pas être fusionnée.
+# =====================================================================
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Droits minimum : la CI peut seulement lire le code.
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # Style (ESLint), types (TypeScript), tests et construction.
+  verification:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4          # lit la version de pnpm dans package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Style et types
+        run: pnpm lint && pnpm typecheck
+      - name: Tests unitaires (80 % minimum du code de réservation)
+        run: pnpm test
+      - name: Tests d'intégration (vrai PostgreSQL dans Docker)
+        run: pnpm test:integration      # Docker est déjà installé sur les machines GitHub
+      - name: Construction du site et de l'API
+        run: pnpm build
+
+  # Recherche de mots de passe ou de clés oubliés dans le code et dans tout l'historique.
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact --verbose
+
+  # SAST (test statique) : lit le code pour y trouver des failles de sécurité.
+  sast:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: >
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.187.0
+          semgrep scan --config p/typescript --config p/nodejs --config p/secrets
+          --error --severity ERROR --metrics off
+
+  # Failles connues dans les bibliothèques utilisées (exceptions dans osv-scanner.toml).
+  dependances:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: >
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.3.5
+          scan source --config=/src/osv-scanner.toml --lockfile=/src/pnpm-lock.yaml
