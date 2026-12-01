@@ -1,0 +1,104 @@
+/* Styles du site SmartRDV : pensés d'abord pour le téléphone. */
+:root {
+  color-scheme: light dark;
+  --fond: light-dark(#f6f8f7, #111614);
+  --carte: light-dark(#ffffff, #1b2220);
+  --encre: light-dark(#0f1a16, #e9efec);
+  --doux: light-dark(#55635d, #9fb0a8);
+  --trait: light-dark(#d9e2de, #2c3833);
+  --vert: light-dark(#0b6e4f, #3fcf98);
+  --vert-clair: light-dark(#e3f3ec, #173328);
+  --ambre: light-dark(#9a5b00, #f2b54a);
+  --ambre-clair: light-dark(#fdf2dc, #33280f);
+  --rouge: light-dark(#b42318, #ff7b6e);
+  --rouge-clair: light-dark(#fde8e6, #3a1a17);
+  --mtn: #ffcc00;
+  --orange: #ff7900;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+main { max-width: 760px; margin: 0 auto; padding: 20px max(4vw, 16px) 48px; }
+a { color: var(--vert); }
+h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; letter-spacing: -0.01em; margin: 8px 0 8px; }
+h2 { font-size: 20px; margin: 28px 0 10px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px max(4vw, 16px); background: var(--vert); color: #fff; }
+.entete a { color: #fff; text-decoration: none; }
+.entete nav { display: flex; gap: 16px; font-weight: 500; }
+.logo { font-weight: 800; font-size: 20px; }
+.logo span { opacity: 0.8; }
+.bandeau-demo { margin: 0; padding: 6px max(4vw, 16px); background: var(--ambre-clair); color: var(--ambre); font-size: 14px; }
+
+.intro { color: var(--doux); margin-top: 0; }
+.fil { margin: 0 0 4px; font-size: 14px; }
+.discret { color: var(--doux); font-size: 14px; }
+.vide, .info { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 14px 16px; }
+.info.ok { background: var(--vert-clair); border-color: transparent; }
+.erreur { background: var(--rouge-clair); color: var(--rouge); border-radius: 10px; padding: 10px 14px; }
+.succes { background: var(--vert-clair); color: var(--vert); border-radius: 10px; padding: 10px 14px; }
+.avertissement { background: var(--ambre-clair); color: var(--ambre); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+
+.recherche, .reservation, .paiement form, .demo { display: grid; gap: 16px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 18px; margin-top: 16px; }
+.champ { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+select, input, textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 8px; background: var(--fond); color: var(--encre); width: 100%; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+legend { font-weight: 700; margin-bottom: 8px; }
+.choix { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 10px; cursor: pointer; }
+.choix input { width: auto; }
+.choix .discret { grid-column: 2; }
+.choix:has(input:checked) { border-color: var(--vert); background: var(--vert-clair); }
+.credit { border-style: dashed; }
+
+button, .principal, .secondaire, .danger { font: inherit; font-weight: 600; border-radius: 10px; padding: 12px 16px; border: 1px solid transparent; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
+.principal { background: var(--vert); color: #fff; }
+.principal:disabled { opacity: 0.5; cursor: not-allowed; }
+.secondaire { background: transparent; border-color: var(--trait); color: var(--encre); }
+.danger { background: var(--rouge); color: #fff; }
+.petit { padding: 8px 12px; font-size: 15px; }
+button:focus-visible, a:focus-visible, .choix:focus-within, .heure:focus-within { outline: 3px solid var(--vert); outline-offset: 2px; }
+
+.liste-medecins, .liste-rdv { list-style: none; padding: 0; display: grid; gap: 12px; }
+.carte-medecin { display: grid; gap: 2px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; color: var(--encre); text-decoration: none; }
+.carte-medecin:hover { border-color: var(--vert); }
+.carte-medecin .nom { font-weight: 700; font-size: 18px; }
+.prochain { color: var(--vert); font-weight: 600; font-size: 15px; margin-top: 4px; }
+
+.fiche { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
+.fiche h1 { margin-top: 0; }
+.fiche p { margin: 4px 0; }
+.jours { display: grid; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.heures { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.heure { position: relative; text-align: center; padding: 10px 0; border: 1px solid var(--trait); border-radius: 8px; cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; }
+.heure input { position: absolute; opacity: 0; pointer-events: none; }
+.heure.choisie { background: var(--vert); color: #fff; border-color: var(--vert); }
+.avis blockquote { margin: 0 0 8px; padding: 10px 14px; background: var(--carte); border-radius: 10px; }
+
+.resume { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
+.resume p { margin: 4px 0; }
+.statut { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+.statut.attente { background: var(--ambre-clair); color: var(--ambre); }
+.statut.ok { background: var(--vert-clair); color: var(--vert); }
+.statut.alerte { background: var(--rouge-clair); color: var(--rouge); }
+.statut.fin { background: var(--fond); color: var(--doux); border: 1px solid var(--trait); }
+
+.minuteur { margin: 16px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--vert-clair); font-variant-numeric: tabular-nums; }
+.minuteur.urgent { background: var(--ambre-clair); color: var(--ambre); }
+.etapes { padding-left: 20px; display: grid; gap: 8px; }
+.numeros { list-style: none; padding: 0; display: grid; gap: 6px; margin: 8px 0; }
+.numeros li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 18px; }
+.op { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: #111; }
+.op.mtn { background: var(--mtn); }
+.op.orange { background: var(--orange); }
+.operateurs { grid-template-columns: 1fr 1fr; }
+.operateurs legend { grid-column: 1 / -1; }
+
+.credits { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; }
+.carte-rdv { display: grid; gap: 6px; justify-items: start; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
+.carte-rdv .quand { font-weight: 700; font-size: 18px; color: var(--encre); }
+.carte-rdv.passe { opacity: 0.75; }
+.confirmation { display: grid; gap: 8px; width: 100%; }
+.confirmation p { margin: 0; }
+.boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+details { margin-top: 24px; }
+summary { cursor: pointer; font-weight: 600; }

@@ -7,7 +7,7 @@ import {
   soumissionPaiement,
   telephoneCameroun,
 } from "./validation.js";
-import { FRAIS_RESERVATION_FCFA, REGIONS_CAMEROUN } from "./regles.js";
+import { FRAIS_RESERVATION_FCFA, LIBELLES_REGIONS, REGIONS_CAMEROUN } from "./regles.js";
 
 describe("règles du pilote", () => {
   it("les frais de réservation sont de 500 FCFA", () => {
@@ -15,6 +15,9 @@ describe("règles du pilote", () => {
   });
   it("la recherche couvre les 10 régions du Cameroun", () => {
     expect(REGIONS_CAMEROUN).toHaveLength(10);
+  });
+  it("chaque région a un nom à afficher", () => {
+    expect(REGIONS_CAMEROUN.every((r) => LIBELLES_REGIONS[r].length > 0)).toBe(true);
   });
 });
 
