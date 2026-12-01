@@ -11,7 +11,17 @@ Durée : environ 30 minutes la première fois, 2 minutes ensuite.
 | Docker Desktop | faire tourner PostgreSQL sans l'installer | https://www.docker.com/products/docker-desktop |
 | Extension VS Code **REST Client** (facultatif) | envoyer des demandes à l'API en un clic | onglet Extensions de VS Code |
 
-Puis, dans un terminal PowerShell (une seule fois) : `corepack enable` (active pnpm, le gestionnaire de bibliothèques du projet).
+Puis activez pnpm, le gestionnaire de bibliothèques du projet (une seule fois).
+Sous Windows, cette commande écrit dans `C:\Program Files\nodejs` : il faut donc ouvrir PowerShell **en tant qu'administrateur**
+(clic droit sur PowerShell > « Exécuter en tant qu'administrateur ») :
+
+```powershell
+corepack enable
+pnpm --version     # vérification : doit afficher un numéro, par exemple 10.28.0
+```
+
+Si vous obtenez `Operation not permitted` (ou `EPERM`) sans pouvoir passer administrateur, installez pnpm autrement,
+sans droits d'administrateur : `npm install -g pnpm@10.28.0`. Fermez puis rouvrez le terminal avant de continuer.
 
 ## 2. Récupérer le code
 
