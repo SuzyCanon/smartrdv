@@ -22,9 +22,25 @@ pnpm install            # installer les bibliothèques
 pnpm lint               # vérifier le style (ESLint)
 pnpm typecheck          # vérifier les types TypeScript
 pnpm test               # tests unitaires + couverture (80 % minimum)
-pnpm test:integration   # tests du schéma sur un vrai PostgreSQL (Docker)
+pnpm test:integration   # tests sur un vrai PostgreSQL (Docker)
 pnpm build              # construire le site et l'API
 ```
+
+Sans Docker, les tests d'intégration peuvent utiliser un PostgreSQL installé sur l'ordinateur :
+`TEST_DATABASE_URL=postgres://utilisateur:motdepasse@localhost:5432/postgres pnpm test:integration`
+(chaque fichier de tests crée puis efface sa propre base).
+
+## Lancer l'API en local
+
+```bash
+pnpm build
+export DATABASE_URL=postgres://utilisateur:motdepasse@localhost:5432/smartrdv
+pnpm --filter @smartrdv/api db:migrer   # crée les tables
+pnpm --filter @smartrdv/api start       # http://localhost:3000/sante
+```
+
+⚠️ Tant que la connexion (Amazon Cognito) n'est pas branchée, l'API reconnaît le patient grâce à l'en-tête
+`x-patient-id`. Ce mode provisoire est **bloqué en production** (`NODE_ENV=production`).
 
 ## Contrôles automatiques (CI)
 

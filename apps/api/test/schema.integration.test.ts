@@ -2,12 +2,12 @@
  * Tests d'intégration du schéma : on démarre un VRAI PostgreSQL (dans Docker, grâce à Testcontainers),
  * on applique les migrations, puis on vérifie que la base refuse ce qu'elle doit refuser.
  */
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import pg from "pg";
+import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrer } from "../src/db/migrer.js";
+import { type BaseDeTest, baseDeTest } from "./aide-base.js";
 
-let conteneur: StartedPostgreSqlContainer;
+let base: BaseDeTest;
 let db: pg.Client;
 
 // Données de démonstration (inventées, jamais de vraies données de patients).
@@ -20,10 +20,8 @@ const ids = {
 };
 
 beforeAll(async () => {
-  conteneur = await new PostgreSqlContainer("postgres:17-alpine").start();
-  db = new pg.Client({ connectionString: conteneur.getConnectionUri() });
-  await db.connect();
-  await migrer(db);
+  base = await baseDeTest();
+  db = base.db;
 
   await db.query(`
     INSERT INTO utilisateur (id, cognito_sub, role, telephone) VALUES
@@ -44,8 +42,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db?.end();
-  await conteneur?.stop();
+  await base?.arreter();
 });
 
 const nouveauRdv = (patient: string) =>
@@ -79,7 +76,7 @@ describe("schéma V1", () => {
 
   it("refuse des frais différents de 500 FCFA et une référence utilisée deux fois", async () => {
     const { rows } = await db.query<{ id: string }>(
-      "SELECT id FROM rendez_vous WHERE statut = 'paiement_a_verifier' LIMIT 1",
+      "SELECT id FROM rendez_vous WHERE statut = 'en_attente_paiement' LIMIT 1",
     );
     const rdv = rows[0]!.id;
     await expect(

@@ -5,6 +5,7 @@
 import {
   DELAI_ANNULATION_AVEC_CREDIT_HEURES,
   DELAI_REPONSE_REPORT_HEURES,
+  DELAI_SAISIE_PAIEMENT_MINUTES,
   DELAI_VERIFICATION_PAIEMENT_HEURES,
   HEURE_DEBUT_VERIFICATION,
   HEURE_FIN_VERIFICATION,
@@ -79,4 +80,75 @@ export function echeanceVerificationPaiement(soumisLe: Date): Date {
 /** Un report proposé par le médecin sans réponse du patient pendant 24 h devient une annulation par le médecin. */
 export function reportExpire(proposeLe: Date, maintenant: Date): boolean {
   return maintenant.getTime() - proposeLe.getTime() >= DELAI_REPONSE_REPORT_HEURES * HEURE_MS;
+}
+
+/** Les statuts d'un rendez-vous (mêmes valeurs que dans la base de données). */
+export type StatutRendezVous =
+  | "en_attente_paiement"
+  | "paiement_a_verifier"
+  | "confirme"
+  | "report_propose"
+  | "annule_patient"
+  | "annule_medecin"
+  | "paiement_rejete"
+  | "reservation_expiree"
+  | "honore"
+  | "absent";
+
+/**
+ * Le patient a choisi un créneau mais n'a pas saisi sa référence de paiement :
+ * au-delà de 15 minutes, la réservation expire et le créneau est rendu aux autres.
+ */
+export function reservationExpiree(creeLe: Date, maintenant: Date): boolean {
+  return maintenant.getTime() - creeLe.getTime() >= DELAI_SAISIE_PAIEMENT_MINUTES * 60 * 1000;
+}
+
+/** Le patient peut-il saisir sa référence de paiement pour ce rendez-vous ? */
+export function peutSaisirPaiement(statut: StatutRendezVous, creeLe: Date, maintenant: Date): Decision {
+  if (statut === "paiement_a_verifier") {
+    return { autorise: false, raison: "Une référence a déjà été envoyée pour ce rendez-vous. Elle est en cours de vérification." };
+  }
+  if (statut !== "en_attente_paiement") {
+    return { autorise: false, raison: "Ce rendez-vous n'attend pas de paiement." };
+  }
+  if (reservationExpiree(creeLe, maintenant)) {
+    return {
+      autorise: false,
+      raison: `Le délai de ${DELAI_SAISIE_PAIEMENT_MINUTES} minutes est dépassé et le créneau a été libéré. Choisissez un nouveau créneau.`,
+    };
+  }
+  return { autorise: true };
+}
+
+/**
+ * Le patient peut-il annuler ? Pas pendant la vérification du paiement (2 h au plus) :
+ * on ne sait pas encore si les 500 FCFA ont vraiment été reçus, donc on ne peut pas donner de crédit.
+ */
+export function peutAnnulerPatient(statut: StatutRendezVous, debutRdv: Date, maintenant: Date): Decision {
+  if (debutRdv.getTime() <= maintenant.getTime()) {
+    return { autorise: false, raison: "Ce rendez-vous est déjà commencé ou passé." };
+  }
+  if (statut === "paiement_a_verifier") {
+    return {
+      autorise: false,
+      raison: "Votre paiement est en cours de vérification. Vous pourrez annuler dès qu'il sera confirmé.",
+    };
+  }
+  if (statut !== "en_attente_paiement" && statut !== "confirme") {
+    return { autorise: false, raison: "Ce rendez-vous ne peut plus être annulé." };
+  }
+  return { autorise: true };
+}
+
+/**
+ * Que gagne le patient qui annule lui-même ?
+ * Rien s'il n'avait pas encore payé ; sinon la règle des 24 h (voir consequenceAnnulation).
+ */
+export function consequenceAnnulationPatient(
+  statut: StatutRendezVous,
+  debutRdv: Date,
+  maintenant: Date,
+): ConsequenceAnnulation {
+  if (statut !== "confirme") return "aucune";
+  return consequenceAnnulation("patient", debutRdv, maintenant);
 }

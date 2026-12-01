@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { referenceTransaction, soumissionPaiement, telephoneCameroun } from "./validation.js";
+import {
+  demandeReservation,
+  rechercheMedecins,
+  referenceTransaction,
+  saisiePaiement,
+  soumissionPaiement,
+  telephoneCameroun,
+} from "./validation.js";
 import { FRAIS_RESERVATION_FCFA, REGIONS_CAMEROUN } from "./regles.js";
 
 describe("règles du pilote", () => {
@@ -37,5 +44,31 @@ describe("soumission d'un paiement", () => {
     const base = { rendezVousId: "6f1c2b9e-2d4a-4a8e-9b1a-0c2d3e4f5a6b", reference: "ABC123456" };
     expect(soumissionPaiement.safeParse({ ...base, operateur: "mtn" }).success).toBe(true);
     expect(soumissionPaiement.safeParse({ ...base, operateur: "wave" }).success).toBe(false);
+  });
+});
+
+describe("recherche de médecins", () => {
+  it("accepte une spécialité (texte de l'adresse) et une région du Cameroun", () => {
+    expect(rechercheMedecins.parse({ specialite: "3", region: "littoral" })).toEqual({ specialite: 3, region: "littoral" });
+  });
+  it("refuse une région inconnue ou une spécialité manquante", () => {
+    expect(rechercheMedecins.safeParse({ specialite: "3", region: "paris" }).success).toBe(false);
+    expect(rechercheMedecins.safeParse({ region: "centre" }).success).toBe(false);
+  });
+});
+
+describe("demande de réservation", () => {
+  const base = { creneauId: "6f1c2b9e-2d4a-4a8e-9b1a-0c2d3e4f5a6b", prestationId: "7f1c2b9e-2d4a-4a8e-9b1a-0c2d3e4f5a6b" };
+  it("n'utilise pas de crédit par défaut", () => {
+    expect(demandeReservation.parse(base).utiliserCredit).toBe(false);
+  });
+  it("refuse un motif trop long", () => {
+    expect(demandeReservation.safeParse({ ...base, motif: "x".repeat(301) }).success).toBe(false);
+  });
+  it("la saisie de paiement ne demande que l'opérateur et la référence", () => {
+    expect(saisiePaiement.parse({ operateur: "orange", reference: "pp241201.0930.b1" })).toEqual({
+      operateur: "orange",
+      reference: "PP241201.0930.B1",
+    });
   });
 });
