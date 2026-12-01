@@ -1,6 +1,13 @@
 /**
  * Une erreur « métier » : la demande est comprise mais refusée par une règle (créneau pris, délai dépassé...).
  * Le domaine ne connaît pas HTTP : c'est le filtre ci-dessous qui choisit le code de réponse.
+ *
+ * Et l'erreur 500 ? Elle n'est PAS une erreur métier : c'est un imprévu (bug, base de données injoignable...).
+ * On ne la lève donc jamais volontairement. Toute erreur qui n'est pas une ErreurMetier (ni une erreur HTTP de NestJS)
+ * passe par le filtre par défaut de NestJS, qui :
+ *  - répond 500 avec un message neutre (« Internal server error »), sans détails techniques
+ *    qui pourraient aider un attaquant (noms de tables, requêtes SQL...) ;
+ *  - écrit l'erreur complète dans les journaux du serveur, pour que nous puissions la corriger.
  */
 import { type ArgumentsHost, Catch, type ExceptionFilter } from "@nestjs/common";
 

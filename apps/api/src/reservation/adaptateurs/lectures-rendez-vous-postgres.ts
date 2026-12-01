@@ -21,7 +21,7 @@ export class LecturesRendezVousPostgres {
   constructor(private readonly pool: pg.Pool) {}
 
   async mesRendezVous(patientId: string, maintenant: Date, rendezVousId?: string): Promise<LigneMesRendezVous[]> {
-    const r = await this.pool.query(
+    const resultat = await this.pool.query(
       `SELECT rv.id,
               CASE WHEN rv.statut = 'en_attente_paiement'
                          AND rv.cree_le <= $2::timestamptz - make_interval(mins => $3)
@@ -42,31 +42,31 @@ export class LecturesRendezVousPostgres {
         LIMIT 50`,
       [patientId, maintenant, DELAI_SAISIE_PAIEMENT_MINUTES, rendezVousId ?? null],
     );
-    return r.rows.map((l) => ({
-      id: l.id,
-      statut: l.statut,
-      debut: l.debut,
-      fin: l.fin,
-      creeLe: l.cree_le,
+    return resultat.rows.map((ligne) => ({
+      id: ligne.id,
+      statut: ligne.statut,
+      debut: ligne.debut,
+      fin: ligne.fin,
+      creeLe: ligne.cree_le,
       medecin: {
-        id: l.medecin_id,
-        prenom: l.prenom,
-        nom: l.nom,
-        specialite: l.specialite,
-        ville: l.ville,
-        adresseCabinet: l.adresse_cabinet,
+        id: ligne.medecin_id,
+        prenom: ligne.prenom,
+        nom: ligne.nom,
+        specialite: ligne.specialite,
+        ville: ligne.ville,
+        adresseCabinet: ligne.adresse_cabinet,
       },
-      prestation: l.prestation,
-      payeAvecCredit: l.paye_avec_credit,
-      verificationAvant: l.verification_avant,
+      prestation: ligne.prestation,
+      payeAvecCredit: ligne.paye_avec_credit,
+      verificationAvant: ligne.verification_avant,
     }));
   }
 
   async creditsDisponibles(patientId: string): Promise<number> {
-    const r = await this.pool.query<{ n: number }>(
+    const resultat = await this.pool.query<{ n: number }>(
       "SELECT count(*)::int AS n FROM credit WHERE patient_id = $1 AND utilise_par_rdv_id IS NULL",
       [patientId],
     );
-    return r.rows[0]?.n ?? 0;
+    return resultat.rows[0]?.n ?? 0;
   }
 }

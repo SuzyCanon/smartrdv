@@ -27,12 +27,12 @@ export class AnnuaireService {
   constructor(@Inject(POOL) private readonly pool: pg.Pool) {}
 
   async specialites() {
-    const r = await this.pool.query<{ id: number; libelle: string }>("SELECT id, libelle FROM specialite ORDER BY libelle");
-    return r.rows;
+    const resultat = await this.pool.query<{ id: number; libelle: string }>("SELECT id, libelle FROM specialite ORDER BY libelle");
+    return resultat.rows;
   }
 
   async rechercher(critere: RechercheMedecins, maintenant: Date) {
-    const r = await this.pool.query(
+    const resultat = await this.pool.query(
       `SELECT m.utilisateur_id AS id, m.prenom, m.nom, s.libelle AS specialite, m.region, m.ville, m.adresse_cabinet,
               (SELECT min(c.debut) FROM creneau c
                 WHERE c.medecin_id = m.utilisateur_id AND c.debut > $1 AND ${CRENEAU_LIBRE_SQL}) AS prochain_creneau,
@@ -46,16 +46,16 @@ export class AnnuaireService {
         LIMIT 50`,
       [maintenant, DELAI_SAISIE_PAIEMENT_MINUTES, critere.specialite, critere.region, critere.ville ?? null],
     );
-    return r.rows.map((l) => ({
-      id: l.id,
-      prenom: l.prenom,
-      nom: l.nom,
-      specialite: l.specialite,
-      region: l.region,
-      ville: l.ville,
-      adresseCabinet: l.adresse_cabinet,
-      prochainCreneau: l.prochain_creneau,
-      noteMoyenne: l.note_moyenne,
+    return resultat.rows.map((ligne) => ({
+      id: ligne.id,
+      prenom: ligne.prenom,
+      nom: ligne.nom,
+      specialite: ligne.specialite,
+      region: ligne.region,
+      ville: ligne.ville,
+      adresseCabinet: ligne.adresse_cabinet,
+      prochainCreneau: ligne.prochain_creneau,
+      noteMoyenne: ligne.note_moyenne,
     }));
   }
 
@@ -67,8 +67,8 @@ export class AnnuaireService {
         WHERE m.utilisateur_id = $1 AND m.statut = 'valide'`,
       [medecinId],
     );
-    const l = medecin.rows[0];
-    if (!l) return null;
+    const ligne = medecin.rows[0];
+    if (!ligne) return null;
 
     const [prestations, creneaux, avis] = await Promise.all([
       this.pool.query(
@@ -93,14 +93,14 @@ export class AnnuaireService {
     ]);
 
     return {
-      id: l.id,
-      prenom: l.prenom,
-      nom: l.nom,
-      specialite: l.specialite,
-      region: l.region,
-      ville: l.ville,
-      adresseCabinet: l.adresse_cabinet,
-      presentation: l.presentation,
+      id: ligne.id,
+      prenom: ligne.prenom,
+      nom: ligne.nom,
+      specialite: ligne.specialite,
+      region: ligne.region,
+      ville: ligne.ville,
+      adresseCabinet: ligne.adresse_cabinet,
+      presentation: ligne.presentation,
       prestations: prestations.rows,
       creneauxLibres: creneaux.rows,
       avis: avis.rows,

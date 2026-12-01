@@ -22,28 +22,28 @@ class TransactionPostgres implements TransactionReservation {
   constructor(private readonly client: pg.PoolClient) {}
 
   async verrouillerPatient(patientId: string) {
-    const r = await this.client.query("SELECT 1 FROM patient WHERE utilisateur_id = $1 FOR UPDATE", [patientId]);
-    return r.rowCount === 1;
+    const resultat = await this.client.query("SELECT 1 FROM patient WHERE utilisateur_id = $1 FOR UPDATE", [patientId]);
+    return resultat.rowCount === 1;
   }
 
   async lireCreneau(creneauId: string) {
-    const r = await this.client.query<{ id: string; medecin_id: string; debut: Date; valide: boolean }>(
+    const resultat = await this.client.query<{ id: string; medecin_id: string; debut: Date; valide: boolean }>(
       `SELECT c.id, c.medecin_id, c.debut, (m.statut = 'valide') AS valide
          FROM creneau c JOIN medecin m ON m.utilisateur_id = c.medecin_id
         WHERE c.id = $1`,
       [creneauId],
     );
-    const l = r.rows[0];
-    return l ? { id: l.id, medecinId: l.medecin_id, debut: l.debut, medecinValide: l.valide } : null;
+    const ligne = resultat.rows[0];
+    return ligne ? { id: ligne.id, medecinId: ligne.medecin_id, debut: ligne.debut, medecinValide: ligne.valide } : null;
   }
 
   async lirePrestation(prestationId: string) {
-    const r = await this.client.query<{ id: string; medecin_id: string; active: boolean }>(
+    const resultat = await this.client.query<{ id: string; medecin_id: string; active: boolean }>(
       "SELECT id, medecin_id, active FROM prestation WHERE id = $1",
       [prestationId],
     );
-    const l = r.rows[0];
-    return l ? { id: l.id, medecinId: l.medecin_id, active: l.active } : null;
+    const ligne = resultat.rows[0];
+    return ligne ? { id: ligne.id, medecinId: ligne.medecin_id, active: ligne.active } : null;
   }
 
   async expirerGardesDepassees(creneauId: string, limite: Date) {
@@ -55,7 +55,7 @@ class TransactionPostgres implements TransactionReservation {
   }
 
   async compterRdvAVenir(patientId: string, maintenant: Date, limiteGarde: Date) {
-    const r = await this.client.query<{ n: number }>(
+    const resultat = await this.client.query<{ n: number }>(
       `SELECT count(*)::int AS n
          FROM rendez_vous rv JOIN creneau c ON c.id = rv.creneau_id
         WHERE rv.patient_id = $1
@@ -64,17 +64,17 @@ class TransactionPostgres implements TransactionReservation {
           AND NOT (rv.statut = 'en_attente_paiement' AND rv.cree_le <= $3)`,
       [patientId, maintenant, limiteGarde],
     );
-    return r.rows[0]?.n ?? 0;
+    return resultat.rows[0]?.n ?? 0;
   }
 
   async prendreCreditDisponible(patientId: string) {
-    const r = await this.client.query<{ id: string }>(
+    const resultat = await this.client.query<{ id: string }>(
       `SELECT id FROM credit
         WHERE patient_id = $1 AND utilise_par_rdv_id IS NULL
         ORDER BY cree_le LIMIT 1 FOR UPDATE`,
       [patientId],
     );
-    return r.rows[0]?.id ?? null;
+    return resultat.rows[0]?.id ?? null;
   }
 
   async creerRendezVous(rdv: {
@@ -86,12 +86,12 @@ class TransactionPostgres implements TransactionReservation {
     creeLe: Date;
   }) {
     try {
-      const r = await this.client.query<{ id: string }>(
+      const resultat = await this.client.query<{ id: string }>(
         `INSERT INTO rendez_vous (creneau_id, patient_id, prestation_id, motif, statut, cree_le)
          VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
         [rdv.creneauId, rdv.patientId, rdv.prestationId, rdv.motif ?? null, rdv.statut, rdv.creeLe],
       );
-      return r.rows[0]!.id;
+      return resultat.rows[0]!.id;
     } catch (erreur) {
       if (violeContrainte(erreur, "un_rdv_actif_par_creneau")) {
         throw new ErreurMetier("conflit", "Ce créneau vient d'être pris. Choisissez-en un autre.");
@@ -105,23 +105,23 @@ class TransactionPostgres implements TransactionReservation {
   }
 
   async lireRendezVousDuPatient(rendezVousId: string, patientId: string) {
-    const r = await this.client.query<{ id: string; statut: StatutRendezVous; cree_le: Date; debut: Date }>(
+    const resultat = await this.client.query<{ id: string; statut: StatutRendezVous; cree_le: Date; debut: Date }>(
       `SELECT rv.id, rv.statut, rv.cree_le, c.debut
          FROM rendez_vous rv JOIN creneau c ON c.id = rv.creneau_id
         WHERE rv.id = $1 AND rv.patient_id = $2
         FOR UPDATE OF rv`,
       [rendezVousId, patientId],
     );
-    const l = r.rows[0];
-    return l ? { id: l.id, statut: l.statut, creeLe: l.cree_le, debut: l.debut } : null;
+    const ligne = resultat.rows[0];
+    return ligne ? { id: ligne.id, statut: ligne.statut, creeLe: ligne.cree_le, debut: ligne.debut } : null;
   }
 
   async referenceDejaUtilisee(operateur: OperateurMobileMoney, reference: string) {
-    const r = await this.client.query("SELECT 1 FROM paiement_frais WHERE operateur = $1 AND reference = $2", [
+    const resultat = await this.client.query("SELECT 1 FROM paiement_frais WHERE operateur = $1 AND reference = $2", [
       operateur,
       reference,
     ]);
-    return (r.rowCount ?? 0) > 0;
+    return (resultat.rowCount ?? 0) > 0;
   }
 
   async enregistrerPaiement(p: {
