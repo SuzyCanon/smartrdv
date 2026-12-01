@@ -52,3 +52,17 @@ export const NUMEROS_MARCHANDS: Record<OperateurMobileMoney, { numero: string; f
   mtn: { numero: "+237 650 00 00 00", fictif: true },
   orange: { numero: "+237 690 00 00 00", fictif: true },
 };
+
+/** Noms des régions tels qu'on les affiche aux patients. */
+export const LIBELLES_REGIONS: Record<Region, string> = {
+  adamaoua: "Adamaoua",
+  centre: "Centre",
+  est: "Est",
+  extreme_nord: "Extrême-Nord",
+  littoral: "Littoral",
+  nord: "Nord",
+  nord_ouest: "Nord-Ouest",
+  ouest: "Ouest",
+  sud: "Sud",
+  sud_ouest: "Sud-Ouest",
+};

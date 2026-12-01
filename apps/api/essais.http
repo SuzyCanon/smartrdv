@@ -1,0 +1,82 @@
+### =====================================================================
+### Essais manuels de l'API SmartRDV, en local.
+### Avec l'extension VS Code « REST Client » : cliquez sur « Send Request » au-dessus de chaque demande,
+### DANS L'ORDRE (les demandes réutilisent les réponses des précédentes).
+### Prérequis : API démarrée et données de démo chargées (voir docs/tester-en-local.md).
+### =====================================================================
+
+@api = http://localhost:3000
+# Patients de démonstration (identification provisoire, en attendant la vraie connexion)
+@awa = 00000000-0000-4000-8000-0000000000a1
+@brice = 00000000-0000-4000-8000-0000000000a2
+@carine = 00000000-0000-4000-8000-0000000000c1
+
+### 1. L'API répond-elle ?
+GET {{api}}/sante
+
+### 2. Les spécialités
+GET {{api}}/specialites
+
+### 3. Chercher un cardiologue dans la région Centre (Cardiologie = 1 dans les données de démo)
+GET {{api}}/medecins?specialite=1&region=centre
+
+### 4. Fiche de la Dre Carine Mbarga : prestations et créneaux libres
+# @name fiche
+GET {{api}}/medecins/{{carine}}
+
+### 5. Awa réserve le 1er créneau libre (gardé 15 min)
+# @name reservation
+POST {{api}}/rendez-vous
+x-patient-id: {{awa}}
+Content-Type: application/json
+
+{
+  "creneauId": "{{fiche.response.body.$.creneauxLibres[0].id}}",
+  "prestationId": "{{fiche.response.body.$.prestations[0].id}}",
+  "motif": "Essoufflement"
+}
+
+### 6. Brice essaie le MÊME créneau : refus 409 (déjà pris)
+POST {{api}}/rendez-vous
+x-patient-id: {{brice}}
+Content-Type: application/json
+
+{
+  "creneauId": "{{fiche.response.body.$.creneauxLibres[0].id}}",
+  "prestationId": "{{fiche.response.body.$.prestations[0].id}}"
+}
+
+### 7. Awa saisit la référence reçue par SMS de MTN (inventée ici)
+POST {{api}}/rendez-vous/{{reservation.response.body.$.rendezVousId}}/paiement
+x-patient-id: {{awa}}
+Content-Type: application/json
+
+{ "operateur": "mtn", "reference": "MP241201.1030.A1" }
+
+### 8. Awa réserve le 2e créneau en utilisant son crédit de 500 FCFA (confirmé tout de suite)
+POST {{api}}/rendez-vous
+x-patient-id: {{awa}}
+Content-Type: application/json
+
+{
+  "creneauId": "{{fiche.response.body.$.creneauxLibres[1].id}}",
+  "prestationId": "{{fiche.response.body.$.prestations[0].id}}",
+  "utiliserCredit": true
+}
+
+### 9. Un 3e rendez-vous est refusé (422 : 2 au maximum)
+POST {{api}}/rendez-vous
+x-patient-id: {{awa}}
+Content-Type: application/json
+
+{
+  "creneauId": "{{fiche.response.body.$.creneauxLibres[2].id}}",
+  "prestationId": "{{fiche.response.body.$.prestations[0].id}}"
+}
+
+### 10. Mes rendez-vous et mes crédits
+GET {{api}}/rendez-vous
+x-patient-id: {{awa}}
+
+### 11. Erreur de saisie : région inconnue (400, avec le champ à corriger)
+GET {{api}}/medecins?specialite=1&region=paris

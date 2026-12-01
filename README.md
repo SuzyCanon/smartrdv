@@ -30,14 +30,10 @@ Sans Docker, les tests d'intégration peuvent utiliser un PostgreSQL installé s
 `TEST_DATABASE_URL=postgres://utilisateur:motdepasse@localhost:5432/postgres pnpm test:integration`
 (chaque fichier de tests crée puis efface sa propre base).
 
-## Lancer l'API en local
+## Tester en local
 
-```bash
-pnpm build
-export DATABASE_URL=postgres://utilisateur:motdepasse@localhost:5432/smartrdv
-pnpm --filter @smartrdv/api db:migrer   # crée les tables
-pnpm --filter @smartrdv/api start       # http://localhost:3000/sante
-```
+Le guide pas à pas (Windows + VS Code) est dans [docs/tester-en-local.md](docs/tester-en-local.md) :
+base PostgreSQL dans Docker, données de démonstration (`db:demo`), démarrage de l'API et demandes d'essai (`apps/api/essais.http`).
 
 ⚠️ Tant que la connexion (Amazon Cognito) n'est pas branchée, l'API reconnaît le patient grâce à l'en-tête
 `x-patient-id`. Ce mode provisoire est **bloqué en production** (`NODE_ENV=production`).

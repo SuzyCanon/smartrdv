@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "db:migrer": "node dist/db/migrer-cli.js"
+    "db:migrer": "node dist/db/migrer-cli.js",
+    "db:demo": "node dist/db/demo-cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
