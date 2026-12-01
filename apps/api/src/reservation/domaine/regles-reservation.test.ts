@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   consequenceAnnulation,
+  consequenceAnnulationPatient,
   echeanceVerificationPaiement,
+  peutAnnulerPatient,
   peutReserver,
+  peutSaisirPaiement,
   reportExpire,
+  reservationExpiree,
 } from "./regles-reservation.js";
 
 /** Petite aide : une date à l'heure du Cameroun (UTC+1). */
@@ -58,5 +62,52 @@ describe("report proposé par le médecin", () => {
   });
   it("expire au bout de 24 h sans réponse", () => {
     expect(reportExpire(propose, cmr("2026-12-02T10:00:00"))).toBe(true);
+  });
+});
+
+describe("créneau gardé 15 minutes pendant le paiement", () => {
+  const choisi = cmr("2026-12-01T10:00:00");
+  it("n'est pas expiré à 14 min 59", () => {
+    expect(reservationExpiree(choisi, cmr("2026-12-01T10:14:59"))).toBe(false);
+  });
+  it("expire à 15 min", () => {
+    expect(reservationExpiree(choisi, cmr("2026-12-01T10:15:00"))).toBe(true);
+  });
+  it("accepte la référence dans les 15 minutes", () => {
+    expect(peutSaisirPaiement("en_attente_paiement", choisi, cmr("2026-12-01T10:05:00"))).toEqual({ autorise: true });
+  });
+  it("refuse la référence après 15 minutes", () => {
+    const d = peutSaisirPaiement("en_attente_paiement", choisi, cmr("2026-12-01T10:20:00"));
+    expect(d.autorise).toBe(false);
+    if (!d.autorise) expect(d.raison).toContain("15 minutes");
+  });
+  it("refuse une deuxième référence pour le même rendez-vous", () => {
+    expect(peutSaisirPaiement("paiement_a_verifier", choisi, cmr("2026-12-01T10:05:00")).autorise).toBe(false);
+  });
+  it("refuse une référence pour un rendez-vous annulé", () => {
+    expect(peutSaisirPaiement("annule_patient", choisi, cmr("2026-12-01T10:05:00")).autorise).toBe(false);
+  });
+});
+
+describe("annulation par le patient", () => {
+  const debut = cmr("2026-12-10T10:00:00");
+  const avant = cmr("2026-12-05T10:00:00");
+  it("est possible si le rendez-vous est confirmé ou pas encore payé", () => {
+    expect(peutAnnulerPatient("confirme", debut, avant)).toEqual({ autorise: true });
+    expect(peutAnnulerPatient("en_attente_paiement", debut, avant)).toEqual({ autorise: true });
+  });
+  it("attend la fin de la vérification du paiement", () => {
+    const d = peutAnnulerPatient("paiement_a_verifier", debut, avant);
+    expect(d.autorise).toBe(false);
+    if (!d.autorise) expect(d.raison).toContain("vérification");
+  });
+  it("est impossible pour un rendez-vous passé ou déjà annulé", () => {
+    expect(peutAnnulerPatient("confirme", debut, cmr("2026-12-10T10:00:00")).autorise).toBe(false);
+    expect(peutAnnulerPatient("annule_medecin", debut, avant).autorise).toBe(false);
+  });
+  it("donne un crédit seulement si les frais avaient été payés et plus de 24 h avant", () => {
+    expect(consequenceAnnulationPatient("confirme", debut, avant)).toBe("credit");
+    expect(consequenceAnnulationPatient("confirme", debut, cmr("2026-12-09T12:00:00"))).toBe("aucune");
+    expect(consequenceAnnulationPatient("en_attente_paiement", debut, avant)).toBe("aucune");
   });
 });

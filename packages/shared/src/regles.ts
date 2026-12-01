@@ -37,3 +37,18 @@ export type Region = (typeof REGIONS_CAMEROUN)[number];
 
 export const OPERATEURS_MOBILE_MONEY = ["mtn", "orange"] as const;
 export type OperateurMobileMoney = (typeof OPERATEURS_MOBILE_MONEY)[number];
+
+/**
+ * Après avoir choisi un créneau, le patient a 15 minutes pour envoyer les 500 FCFA et saisir la référence.
+ * Pendant ce temps, le créneau lui est gardé ; ensuite il est libéré pour les autres patients.
+ */
+export const DELAI_SAISIE_PAIEMENT_MINUTES = 15;
+
+/**
+ * Numéros marchands SmartRDV où le patient envoie les frais.
+ * FICTIFS pour l'instant : à remplacer par les vrais numéros MTN et Orange avant le lancement.
+ */
+export const NUMEROS_MARCHANDS: Record<OperateurMobileMoney, { numero: string; fictif: boolean }> = {
+  mtn: { numero: "+237 650 00 00 00", fictif: true },
+  orange: { numero: "+237 690 00 00 00", fictif: true },
+};
