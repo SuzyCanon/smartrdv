@@ -152,3 +152,26 @@ export function consequenceAnnulationPatient(
   if (statut !== "confirme") return "aucune";
   return consequenceAnnulation("patient", debutRdv, maintenant);
 }
+
+/** États d'un paiement de frais (mêmes valeurs que dans la base). */
+export type StatutPaiement = "a_verifier" | "verifie" | "rejete";
+
+/**
+ * Un administrateur peut-il valider ou refuser ce paiement ?
+ * Seulement s'il attend une vérification ET que le rendez-vous attend toujours ce paiement.
+ * (Une décision déjà prise ne se change pas ici : en cas d'erreur, on passe par un remboursement.)
+ */
+export function peutDeciderPaiement(statutPaiement: StatutPaiement, statutRdv: StatutRendezVous): Decision {
+  if (statutPaiement !== "a_verifier") {
+    return { autorise: false, raison: "Ce paiement a déjà été traité par un administrateur." };
+  }
+  if (statutRdv !== "paiement_a_verifier") {
+    return { autorise: false, raison: "Ce rendez-vous n'attend plus de vérification de paiement." };
+  }
+  return { autorise: true };
+}
+
+/** Le délai de vérification (2 h entre 8 h et 20 h) est-il dépassé ? Sert à mettre la ligne en avant. */
+export function verificationEnRetard(echeance: Date, maintenant: Date): boolean {
+  return maintenant.getTime() > echeance.getTime();
+}

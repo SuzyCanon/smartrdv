@@ -3,7 +3,7 @@
  * Les adaptateurs (dossier ../adaptateurs) branchent les vrais outils dessus.
  */
 import type { OperateurMobileMoney } from "@smartrdv/shared";
-import type { StatutRendezVous } from "../domaine/regles-reservation.js";
+import type { StatutPaiement, StatutRendezVous } from "../domaine/regles-reservation.js";
 
 /** Envoyer un SMS (code de connexion, confirmation « OUI » la veille). */
 export interface EnvoyeurSms {
@@ -29,6 +29,13 @@ export interface PrestationAReserver {
   id: string;
   medecinId: string;
   active: boolean;
+}
+
+export interface PaiementAVerifier {
+  id: string;
+  statut: StatutPaiement;
+  rendezVousId: string;
+  statutRendezVous: StatutRendezVous;
 }
 
 export interface RendezVousDuPatient {
@@ -73,6 +80,9 @@ export interface TransactionReservation {
     echeance: Date;
   }): Promise<void>;
   changerStatut(rendezVousId: string, statut: StatutRendezVous, annuleLe?: Date): Promise<void>;
+  /** Lit un paiement de frais et son rendez-vous, et bloque les deux le temps de la décision. */
+  lirePaiementPourDecision(paiementId: string): Promise<PaiementAVerifier | null>;
+  enregistrerDecisionPaiement(paiementId: string, statut: "verifie" | "rejete", adminId: string, quand: Date): Promise<void>;
   creerCredit(patientId: string, origine: "annulation_patient_24h", rendezVousOrigineId: string): Promise<void>;
   /** Journal d'audit : jamais de nom, téléphone ni motif dans `details`. */
   journaliser(entree: {

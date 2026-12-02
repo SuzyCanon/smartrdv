@@ -4,10 +4,12 @@ import {
   consequenceAnnulationPatient,
   echeanceVerificationPaiement,
   peutAnnulerPatient,
+  peutDeciderPaiement,
   peutReserver,
   peutSaisirPaiement,
   reportExpire,
   reservationExpiree,
+  verificationEnRetard,
 } from "./regles-reservation.js";
 
 /** Petite aide : une date à l'heure du Cameroun (UTC+1). */
@@ -109,5 +111,25 @@ describe("annulation par le patient", () => {
     expect(consequenceAnnulationPatient("confirme", debut, avant)).toBe("credit");
     expect(consequenceAnnulationPatient("confirme", debut, cmr("2026-12-09T12:00:00"))).toBe("aucune");
     expect(consequenceAnnulationPatient("en_attente_paiement", debut, avant)).toBe("aucune");
+  });
+});
+
+describe("vérification d'un paiement par un administrateur", () => {
+  it("est possible pour un paiement à vérifier dont le rendez-vous l'attend", () => {
+    expect(peutDeciderPaiement("a_verifier", "paiement_a_verifier")).toEqual({ autorise: true });
+  });
+  it("est impossible pour un paiement déjà validé ou refusé", () => {
+    expect(peutDeciderPaiement("verifie", "confirme").autorise).toBe(false);
+    expect(peutDeciderPaiement("rejete", "paiement_rejete").autorise).toBe(false);
+  });
+  it("est impossible si le rendez-vous n'attend plus ce paiement", () => {
+    const d = peutDeciderPaiement("a_verifier", "annule_medecin");
+    expect(d.autorise).toBe(false);
+    if (!d.autorise) expect(d.raison).toContain("n'attend plus");
+  });
+  it("signale une vérification en retard après l'échéance", () => {
+    const echeance = cmr("2026-12-01T12:00:00");
+    expect(verificationEnRetard(echeance, cmr("2026-12-01T11:59:00"))).toBe(false);
+    expect(verificationEnRetard(echeance, cmr("2026-12-01T12:01:00"))).toBe(true);
   });
 });
