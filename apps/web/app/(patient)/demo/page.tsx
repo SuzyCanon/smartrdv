@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { choisirPatientDemo } from "../actions";
+import { choisirPatientDemo } from "../../actions";
 
 /**
  * Mode démo (développement seulement) : choisir le patient « connecté ».

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FormulaireReservation } from "../../../components/FormulaireReservation";
-import { appelApi, patientConnecte } from "../../../lib/api";
-import type { FicheMedecin } from "../../../lib/types";
+import { FormulaireReservation } from "../../../../components/FormulaireReservation";
+import { appelApi, patientConnecte } from "../../../../lib/api";
+import type { FicheMedecin } from "../../../../lib/types";
 
 // Fiche d'un médecin et réservation d'un créneau.
 export default async function Fiche({ params }: { params: Promise<{ id: string }> }) {

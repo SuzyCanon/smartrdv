@@ -1,104 +1,190 @@
-/* Styles du site SmartRDV : pensés d'abord pour le téléphone. */
+/*
+ * Styles du site SmartRDV, repris de la maquette (canvas « Plateforme RDV Médecins »).
+ * Toutes les couleurs sont définies une seule fois ici, sous forme de variables.
+ */
 :root {
-  color-scheme: light dark;
-  --fond: light-dark(#f6f8f7, #111614);
-  --carte: light-dark(#ffffff, #1b2220);
-  --encre: light-dark(#0f1a16, #e9efec);
-  --doux: light-dark(#55635d, #9fb0a8);
-  --trait: light-dark(#d9e2de, #2c3833);
-  --vert: light-dark(#0b6e4f, #3fcf98);
-  --vert-clair: light-dark(#e3f3ec, #173328);
-  --ambre: light-dark(#9a5b00, #f2b54a);
-  --ambre-clair: light-dark(#fdf2dc, #33280f);
-  --rouge: light-dark(#b42318, #ff7b6e);
-  --rouge-clair: light-dark(#fde8e6, #3a1a17);
-  --mtn: #ffcc00;
-  --orange: #ff7900;
+  color-scheme: light;
+  --fond: #F7F5F0;          /* fond général, beige très clair */
+  --carte: #FFFFFF;
+  --bordure: #E4E1D9;
+  --bordure-champ: #CFCBC1;
+  --surface: #EFEDE7;       /* zones grisées */
+  --encre: #2E3338;         /* texte principal */
+  --doux: #5B636B;          /* texte secondaire */
+  --sarcelle: #0B7A78;      /* couleur principale (boutons, liens actifs) */
+  --sarcelle-fonce: #08605E;
+  --sarcelle-clair: #DDF1EF;
+  --ciel: #90D5FF;          /* bleu ciel : menu admin, boutons secondaires */
+  --ciel-clair: #E3F4FF;
+  --ciel-moyen: #BFE6FF;
+  --ambre: #7A4A06;
+  --ambre-clair: #FBEFD9;
+  --rouge: #8E2A19;
+  --rouge-bouton: #A3321F;
+  --rouge-bordure: #E8C3BC;
+  --rouge-clair: #F6E1DD;
+  --etoile: #A66300;
+  --mtn: #FFCC00;
+  --orange: #FF7900;
+  --titre: var(--police-titre), Manrope, system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
-main { max-width: 760px; margin: 0 auto; padding: 20px max(4vw, 16px) 48px; }
-a { color: var(--vert); }
-h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; letter-spacing: -0.01em; margin: 8px 0 8px; }
-h2 { font-size: 20px; margin: 28px 0 10px; }
-h3 { font-size: 15px; margin: 0 0 6px; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 var(--police-texte), Inter, system-ui, sans-serif; overflow-x: clip; }
+a { color: var(--sarcelle-fonce); }
+a:hover { color: #064B49; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 800; letter-spacing: -0.01em; }
+h1 { font-size: clamp(22px, 4vw, 28px); line-height: 1.2; margin: 4px 0 8px; }
+h2 { font-size: 18px; margin: 24px 0 10px; }
+h3 { font-size: 15px; margin: 0 0 6px; font-family: inherit; font-weight: 700; }
 
-.entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px max(4vw, 16px); background: var(--vert); color: #fff; }
-.entete a { color: #fff; text-decoration: none; }
-.entete nav { display: flex; gap: 16px; font-weight: 500; }
-.logo { font-weight: 800; font-size: 20px; }
-.logo span { opacity: 0.8; }
+/* ---------- En-tête patient ---------- */
+.entete { background: var(--carte); border-bottom: 1px solid var(--bordure); }
+.entete-interieur { max-width: 1200px; margin: 0 auto; padding: 0 max(4vw, 16px); min-height: 64px; display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--encre); }
+.marque:hover { color: var(--encre); }
+.nom-marque { font-family: var(--titre); font-weight: 800; font-size: 21px; letter-spacing: -0.02em; }
+.nom-marque span { color: var(--sarcelle); }
+.badge-secteur { font-size: 12px; font-weight: 700; color: var(--sarcelle-fonce); background: var(--sarcelle-clair); padding: 3px 8px; border-radius: 6px; }
+.nav-patient { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-patient a { min-height: 40px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; text-decoration: none; color: var(--encre); font-size: 15px; font-weight: 500; }
+.nav-patient a:hover { background: var(--ciel-clair); }
+.bouton-ciel { margin-left: auto; min-height: 42px; padding: 0 16px; border-radius: 10px; background: var(--ciel); color: var(--encre); text-decoration: none; font-weight: 600; font-size: 14px; display: flex; align-items: center; }
+.bouton-ciel:hover { color: var(--encre); background: var(--ciel-moyen); }
 .bandeau-demo { margin: 0; padding: 6px max(4vw, 16px); background: var(--ambre-clair); color: var(--ambre); font-size: 14px; }
+.bandeau-demo a { color: var(--ambre); }
+.contenu { max-width: 760px; margin: 0 auto; padding: 24px max(4vw, 16px) 48px; }
 
+/* ---------- Textes et messages ---------- */
 .intro { color: var(--doux); margin-top: 0; }
 .fil { margin: 0 0 4px; font-size: 14px; }
 .discret { color: var(--doux); font-size: 14px; }
-.vide, .info { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 14px 16px; }
-.info.ok { background: var(--vert-clair); border-color: transparent; }
-.erreur { background: var(--rouge-clair); color: var(--rouge); border-radius: 10px; padding: 10px 14px; }
-.succes { background: var(--vert-clair); color: var(--vert); border-radius: 10px; padding: 10px 14px; }
-.avertissement { background: var(--ambre-clair); color: var(--ambre); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.vide, .info { background: var(--carte); border: 1px solid var(--bordure); border-radius: 14px; padding: 14px 16px; line-height: 1.5; }
+.info.ok { background: var(--sarcelle-clair); border-color: transparent; color: var(--sarcelle-fonce); }
+.erreur { background: var(--rouge-clair); color: var(--rouge); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 14px; }
+.succes { background: var(--sarcelle-clair); color: var(--sarcelle-fonce); border-radius: 12px; padding: 12px 14px; font-weight: 600; }
+.avertissement { background: var(--ambre-clair); color: var(--ambre); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
 
-.recherche, .reservation, .paiement form, .demo { display: grid; gap: 16px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 18px; margin-top: 16px; }
-.champ { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
-select, input, textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 8px; background: var(--fond); color: var(--encre); width: 100%; }
+/* ---------- Formulaires ---------- */
+.recherche, .reservation, .paiement form, .demo { display: grid; gap: 16px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 20px; margin-top: 16px; }
+.champ { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+select, input, textarea { font: inherit; font-size: 15px; font-weight: 400; min-height: 48px; padding: 10px 14px; border: 1px solid var(--bordure-champ); border-radius: 12px; background: var(--carte); color: var(--encre); width: 100%; }
+textarea { min-height: 0; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
-legend { font-weight: 700; margin-bottom: 8px; }
-.choix { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 10px; cursor: pointer; }
-.choix input { width: auto; }
+legend { font-family: var(--titre); font-weight: 800; font-size: 16px; margin-bottom: 8px; }
+.choix { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 12px 14px; border: 1px solid var(--bordure-champ); border-radius: 12px; cursor: pointer; background: var(--carte); }
+.choix input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--sarcelle); }
 .choix .discret { grid-column: 2; }
-.choix:has(input:checked) { border-color: var(--vert); background: var(--vert-clair); }
+.choix:has(input:checked) { border: 2px solid var(--sarcelle); padding: 11px 13px; }
 .credit { border-style: dashed; }
 
-button, .principal, .secondaire, .danger { font: inherit; font-weight: 600; border-radius: 10px; padding: 12px 16px; border: 1px solid transparent; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
-.principal { background: var(--vert); color: #fff; }
-.principal:disabled { opacity: 0.5; cursor: not-allowed; }
-.secondaire { background: transparent; border-color: var(--trait); color: var(--encre); }
-.danger { background: var(--rouge); color: #fff; }
-.petit { padding: 8px 12px; font-size: 15px; }
-button:focus-visible, a:focus-visible, .choix:focus-within, .heure:focus-within { outline: 3px solid var(--vert); outline-offset: 2px; }
+/* ---------- Boutons ---------- */
+button, .principal, .secondaire, .danger { font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px; min-height: 46px; padding: 0 18px; border: 1px solid transparent; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.principal { background: var(--sarcelle); color: #FFFFFF; }
+.principal:hover { background: var(--sarcelle-fonce); color: #FFFFFF; }
+.principal:disabled { background: #D9D6CE; color: #4D545B; cursor: not-allowed; }
+.secondaire { background: var(--carte); border-color: var(--bordure-champ); color: var(--encre); }
+.danger { background: var(--carte); border-color: var(--rouge-bordure); color: var(--rouge-bouton); }
+.petit { min-height: 40px; padding: 0 14px; font-size: 14px; }
+button:focus-visible, a:focus-visible, .choix:focus-within, .heure:focus-within { outline: 3px solid var(--ciel); outline-offset: 2px; }
 
-.liste-medecins, .liste-rdv { list-style: none; padding: 0; display: grid; gap: 12px; }
-.carte-medecin { display: grid; gap: 2px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; color: var(--encre); text-decoration: none; }
-.carte-medecin:hover { border-color: var(--vert); }
-.carte-medecin .nom { font-weight: 700; font-size: 18px; }
-.prochain { color: var(--vert); font-weight: 600; font-size: 15px; margin-top: 4px; }
-
-.fiche { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
+/* ---------- Médecins ---------- */
+.liste-medecins, .liste-rdv { list-style: none; padding: 0; display: grid; gap: 14px; }
+.carte-medecin { display: grid; gap: 4px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 18px; color: var(--encre); text-decoration: none; }
+.carte-medecin:hover { border-color: var(--sarcelle); color: var(--encre); }
+.carte-medecin .nom { font-weight: 700; font-size: 17px; }
+.note { color: var(--etoile); font-weight: 700; }
+.prochain { justify-self: start; margin-top: 6px; background: var(--sarcelle-clair); color: var(--sarcelle-fonce); font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 9px; }
+.fiche { background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 18px 20px; }
 .fiche h1 { margin-top: 0; }
 .fiche p { margin: 4px 0; }
-.jours { display: grid; gap: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.heures { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-.heure { position: relative; text-align: center; padding: 10px 0; border: 1px solid var(--trait); border-radius: 8px; cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jours { display: grid; gap: 16px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+.heures { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.heure { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 14px; background: var(--sarcelle-clair); color: var(--sarcelle-fonce); font-variant-numeric: tabular-nums; }
 .heure input { position: absolute; opacity: 0; pointer-events: none; }
-.heure.choisie { background: var(--vert); color: #fff; border-color: var(--vert); }
-.avis blockquote { margin: 0 0 8px; padding: 10px 14px; background: var(--carte); border-radius: 10px; }
+.heure.choisie { background: var(--sarcelle); color: #FFFFFF; }
+.avis blockquote { margin: 0 0 8px; padding: 12px 14px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 14px; }
 
-.resume { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
+/* ---------- Rendez-vous et paiement ---------- */
+.resume { background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 18px 20px; }
 .resume p { margin: 4px 0; }
-.statut { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+.statut { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
 .statut.attente { background: var(--ambre-clair); color: var(--ambre); }
-.statut.ok { background: var(--vert-clair); color: var(--vert); }
+.statut.ok { background: var(--sarcelle-clair); color: var(--sarcelle-fonce); }
 .statut.alerte { background: var(--rouge-clair); color: var(--rouge); }
-.statut.fin { background: var(--fond); color: var(--doux); border: 1px solid var(--trait); }
-
-.minuteur { margin: 16px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--vert-clair); font-variant-numeric: tabular-nums; }
+.statut.fin { background: var(--surface); color: #4D545B; }
+.minuteur { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--ciel-clair); font-variant-numeric: tabular-nums; }
 .minuteur.urgent { background: var(--ambre-clair); color: var(--ambre); }
 .etapes { padding-left: 20px; display: grid; gap: 8px; }
 .numeros { list-style: none; padding: 0; display: grid; gap: 6px; margin: 8px 0; }
 .numeros li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 18px; }
-.op { font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 6px; color: #111; }
+.numeros strong { font-family: var(--titre); font-weight: 800; letter-spacing: 0.02em; }
+.op { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; color: #2E3338; }
 .op.mtn { background: var(--mtn); }
 .op.orange { background: var(--orange); }
 .operateurs { grid-template-columns: 1fr 1fr; }
 .operateurs legend { grid-column: 1 / -1; }
-
-.credits { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 10px 14px; }
-.carte-rdv { display: grid; gap: 6px; justify-items: start; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
-.carte-rdv .quand { font-weight: 700; font-size: 18px; color: var(--encre); }
-.carte-rdv.passe { opacity: 0.75; }
+.credits { background: var(--carte); border: 1px solid var(--bordure); border-radius: 14px; padding: 12px 16px; }
+.carte-rdv { display: grid; gap: 6px; justify-items: start; background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 16px 18px; }
+.carte-rdv .quand { font-family: var(--titre); font-weight: 800; font-size: 18px; color: var(--encre); }
+.carte-rdv.passe { opacity: 0.8; }
 .confirmation { display: grid; gap: 8px; width: 100%; }
 .confirmation p { margin: 0; }
 .boutons { display: flex; gap: 8px; flex-wrap: wrap; }
 details { margin-top: 24px; }
-summary { cursor: pointer; font-weight: 600; }
+summary { cursor: pointer; font-weight: 700; }
+
+/* ---------- Espace admin (menu bleu ciel à gauche, maquette « ProNav ») ---------- */
+.admin { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; background: linear-gradient(to right, var(--ciel) 248px, var(--fond) 248px); }
+.admin-menu { background: var(--ciel); padding: 20px 14px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 0; height: 100vh; }
+.admin-menu .marque { padding: 0 6px; }
+.admin-menu .nom-marque { font-size: 19px; }
+.admin-menu .nom-marque span { color: var(--sarcelle-fonce); }
+.badge-admin { font-size: 11px; font-weight: 700; color: #FFFFFF; background: var(--sarcelle-fonce); padding: 3px 7px; border-radius: 6px; }
+.admin-nav { display: grid; gap: 4px; }
+.admin-nav a { min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: var(--encre); text-decoration: none; font-weight: 600; font-size: 15px; }
+.admin-nav a:hover { background: var(--ciel-moyen); color: var(--encre); }
+.admin-nav a[aria-current="page"] { background: var(--sarcelle); color: #FFFFFF; }
+.admin-utilisateur { margin-top: auto; background: var(--ciel-moyen); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; font-size: 14px; }
+.admin-utilisateur a { color: var(--sarcelle-fonce); font-weight: 600; }
+.admin-contenu { padding: 28px 36px 40px; max-width: 1180px; width: 100%; }
+.admin-contenu h1 { font-size: 28px; margin-top: 0; }
+.admin-etroit { max-width: 520px; }
+.libelle { font-size: 13px; font-weight: 600; color: var(--doux); }
+.retard { color: var(--rouge); font-weight: 700; font-size: 14px; }
+
+.indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 20px 0; }
+.indicateur { background: var(--carte); border: 1px solid var(--bordure); border-radius: 16px; padding: 16px 18px; display: grid; gap: 2px; }
+.indicateur strong { font-family: var(--titre); font-weight: 800; font-size: 30px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+.onglets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.onglets a { min-height: 38px; padding: 0 14px; border-radius: 10px; display: flex; align-items: center; text-decoration: none; color: var(--encre); font-weight: 600; font-size: 14px; background: var(--carte); border: 1px solid var(--bordure); }
+.onglets a[aria-current="page"] { background: var(--sarcelle-clair); border-color: transparent; color: var(--sarcelle-fonce); }
+
+.admin-grille { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 20px; align-items: start; }
+.liste-paiements { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dossier { display: grid; gap: 4px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 14px; padding: 14px 16px; text-decoration: none; color: var(--encre); }
+.dossier:hover { border-color: var(--sarcelle); color: var(--encre); }
+.dossier[aria-current="true"] { border: 2px solid var(--sarcelle); padding: 13px 15px; }
+.ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.detail-paiement { background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 20px 22px; display: grid; gap: 14px; }
+.detail-paiement h2 { margin: 0; font-size: 20px; }
+.detail-paiement p { margin: 0; }
+.saisie-patient { background: var(--surface); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; justify-items: start; }
+.saisie-patient .op { margin-bottom: 8px; }
+.reference { font-family: var(--titre); font-weight: 800; font-size: 24px; letter-spacing: 0.03em; overflow-wrap: anywhere; }
+.verification { display: grid; gap: 12px; }
+.note-bas { border-top: 1px solid var(--bordure); padding-top: 12px; }
+
+/* Sur téléphone : le menu passe en haut, la liste au-dessus du détail. */
+@media (max-width: 860px) {
+  .admin { grid-template-columns: 1fr; background: var(--fond); }
+  .admin-menu { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; }
+  .admin-utilisateur { margin: 0 0 0 auto; padding: 6px 10px; display: flex; gap: 8px; }
+  .admin-contenu { padding: 20px 16px 40px; }
+  .admin-contenu h1 { font-size: 24px; }
+  .admin-grille { grid-template-columns: 1fr; }
+  .indicateurs { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .indicateur { padding: 10px 12px; }
+  .indicateur strong { font-size: 22px; }
+  .indicateur .libelle, .indicateur span { font-size: 12px; }
+}
