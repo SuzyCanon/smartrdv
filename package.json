@@ -3,7 +3,7 @@
   "private": true,
   "description": "SmartRDV : prise de rendez-vous chez les médecins spécialistes au Cameroun",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.9" },
   "scripts": {
     "build": "turbo run build",
     "lint": "eslint .",

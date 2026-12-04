@@ -6,12 +6,12 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "db:migrer": "node dist/db/migrer-cli.js",
-    "db:demo": "node dist/db/demo-cli.js"
+    "db:migrer": "node --env-file-if-exists=.env dist/db/migrer-cli.js",
+    "db:demo": "node --env-file-if-exists=.env dist/db/demo-cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
