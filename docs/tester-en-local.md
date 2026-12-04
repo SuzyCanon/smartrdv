@@ -112,7 +112,12 @@ Le mode démo n'existe qu'en développement : il disparaît dès que le site tou
 
 ## 8. Essayer l'écran admin « Paiements à vérifier »
 
-Ouvrez http://localhost:3001/admin et cliquez sur « Continuer en tant qu'admin de démonstration ».
+Après avoir récupéré une nouvelle version (`git pull`), refaites d'abord, dans l'ordre :
+arrêter l'API (Ctrl+C), `pnpm install`, `pnpm build`, `db:migrer`, `db:demo`, puis redémarrer l'API (étape 5).
+Sans cela, l'ancienne API tourne encore et ne connaît pas l'écran admin, ou l'admin de démo n'existe pas dans la base.
+
+Ouvrez http://localhost:3001/admin (ou cliquez sur « espace admin » dans le bandeau jaune)
+et cliquez sur « Continuer en tant qu'admin de démonstration ».
 Les données de démo contiennent deux paiements à vérifier (Chantal et Hervé, celui d'Hervé est en retard).
 Cochez les 4 points pour activer « Valider le paiement », ou cliquez sur « Refuser : paiement introuvable ».
 Astuce : réservez avec Awa côté patient, saisissez une référence, puis validez-la ici : son rendez-vous passe à « Confirmé ».

@@ -30,7 +30,7 @@ export default async function LayoutPatient({ children }: { children: ReactNode 
       </header>
       {process.env.NODE_ENV !== "production" && (
         <p className="bandeau-demo">
-          Mode démo : {patient ? "patient de démonstration connecté" : "aucun patient connecté"} · <Link href="/demo">changer</Link>
+          Mode démo : {patient ? "patient de démonstration connecté" : "aucun patient connecté"} · <Link href="/demo">changer</Link> · <Link href="/admin">espace admin</Link>
         </p>
       )}
       <main className="contenu">{children}</main>
