@@ -1,8 +1,8 @@
 import { LIBELLES_REGIONS, rechercheMedecins } from "@smartrdv/shared";
 import Link from "next/link";
-import { appelApi } from "../../lib/api";
-import { formatJourHeure } from "../../lib/format";
-import type { MedecinTrouve } from "../../lib/types";
+import { appelApi } from "../../../lib/api";
+import { formatJourHeure } from "../../../lib/format";
+import type { MedecinTrouve } from "../../../lib/types";
 
 // Résultats de recherche : /medecins?specialite=1&region=centre&ville=Yaoundé
 export default async function Resultats({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -47,7 +47,12 @@ export default async function Resultats({ searchParams }: { searchParams: Promis
                 </span>
                 <span>
                   {m.specialite} · {m.ville}
-                  {m.noteMoyenne !== null && ` · ★ ${m.noteMoyenne}`}
+                  {m.noteMoyenne !== null && (
+                    <>
+                      {" · "}
+                      <span className="note">★ {String(m.noteMoyenne).replace(".", ",")}</span>
+                    </>
+                  )}
                 </span>
                 <span className="discret">{m.adresseCabinet}</span>
                 <span className={m.prochainCreneau ? "prochain" : "discret"}>

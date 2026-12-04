@@ -6,7 +6,7 @@
 import type { OperateurMobileMoney } from "@smartrdv/shared";
 import type pg from "pg";
 import { ErreurMetier } from "../../commun/erreur-metier.js";
-import type { StatutRendezVous } from "../domaine/regles-reservation.js";
+import type { StatutPaiement, StatutRendezVous } from "../domaine/regles-reservation.js";
 import type { DepotReservation, TransactionReservation } from "../ports/index.js";
 
 /** Statuts qui « occupent » un créneau et comptent dans la limite de 2 rendez-vous à venir. */
@@ -151,6 +151,29 @@ class TransactionPostgres implements TransactionReservation {
       rendezVousId,
       statut,
       annuleLe ?? null,
+    ]);
+  }
+
+  async lirePaiementPourDecision(paiementId: string) {
+    const resultat = await this.client.query<{ id: string; statut: StatutPaiement; rendez_vous_id: string; statut_rdv: StatutRendezVous }>(
+      `SELECT pf.id, pf.statut, pf.rendez_vous_id, rv.statut AS statut_rdv
+         FROM paiement_frais pf JOIN rendez_vous rv ON rv.id = pf.rendez_vous_id
+        WHERE pf.id = $1
+        FOR UPDATE OF pf, rv`,
+      [paiementId],
+    );
+    const ligne = resultat.rows[0];
+    return ligne
+      ? { id: ligne.id, statut: ligne.statut, rendezVousId: ligne.rendez_vous_id, statutRendezVous: ligne.statut_rdv }
+      : null;
+  }
+
+  async enregistrerDecisionPaiement(paiementId: string, statut: "verifie" | "rejete", adminId: string, quand: Date) {
+    await this.client.query("UPDATE paiement_frais SET statut = $2, verifie_par = $3, verifie_le = $4 WHERE id = $1", [
+      paiementId,
+      statut,
+      adminId,
+      quand,
     ]);
   }
 

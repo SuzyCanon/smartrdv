@@ -10,21 +10,33 @@ export const API_URL = process.env.API_URL ?? "http://localhost:3000";
 /** Cookie du mode démo : quel patient de démonstration est « connecté ». Provisoire, en attendant Cognito. */
 export const COOKIE_PATIENT_DEMO = "smartrdv_patient_demo";
 
+/** Cookie du mode démo côté admin. Provisoire : la vraie connexion admin se fera par passkey (Cognito). */
+export const COOKIE_ADMIN_DEMO = "smartrdv_admin_demo";
+
 export type ReponseApi<T> = { ok: true; donnees: T } | { ok: false; statut: number; message: string };
 
 export async function patientConnecte(): Promise<string | null> {
   return (await cookies()).get(COOKIE_PATIENT_DEMO)?.value ?? null;
 }
 
+export async function adminConnecte(): Promise<string | null> {
+  return (await cookies()).get(COOKIE_ADMIN_DEMO)?.value ?? null;
+}
+
 export async function appelApi<T>(
   chemin: string,
-  options: { methode?: "GET" | "POST"; corps?: unknown; patient?: boolean } = {},
+  options: { methode?: "GET" | "POST"; corps?: unknown; patient?: boolean; admin?: boolean } = {},
 ): Promise<ReponseApi<T>> {
   const entetes: Record<string, string> = { "content-type": "application/json" };
   if (options.patient) {
     const id = await patientConnecte();
     if (!id) return { ok: false, statut: 401, message: "Connectez-vous pour continuer" };
     entetes["x-patient-id"] = id;
+  }
+  if (options.admin) {
+    const id = await adminConnecte();
+    if (!id) return { ok: false, statut: 401, message: "Connectez-vous à l'espace admin" };
+    entetes["x-admin-id"] = id;
   }
   try {
     const reponse = await fetch(`${API_URL}${chemin}`, {

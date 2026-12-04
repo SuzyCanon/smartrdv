@@ -55,7 +55,7 @@ Les fois suivantes : `docker start smartrdv-pg`.
 pnpm build
 $env:DATABASE_URL = "postgres://postgres:smartrdv@localhost:5432/smartrdv"
 pnpm --filter @smartrdv/api db:migrer    # crée les tables
-pnpm --filter @smartrdv/api db:demo      # 4 médecins, 2 patients (Awa, Brice), créneaux sur 14 jours
+pnpm --filter @smartrdv/api db:demo      # 4 médecins, 4 patients, 1 admin, créneaux sur 14 jours
 pnpm --filter @smartrdv/api start        # l'API écoute sur http://localhost:3000
 ```
 
@@ -88,6 +88,14 @@ pnpm --filter @smartrdv/web dev          # le site écoute sur http://localhost:
 Ouvrez http://localhost:3001, cliquez sur « changer » dans le bandeau jaune « Mode démo » et choisissez Awa ou Brice.
 Ensuite : recherche (Cardiologie, Centre), fiche du médecin, choix d'un créneau, écran de paiement, « Mes rendez-vous ».
 Le mode démo n'existe qu'en développement : il disparaît dès que le site tourne en production.
+
+## 8. Essayer l'écran admin « Paiements à vérifier »
+
+Ouvrez http://localhost:3001/admin et cliquez sur « Continuer en tant qu'admin de démonstration ».
+Les données de démo contiennent deux paiements à vérifier (Chantal et Hervé, celui d'Hervé est en retard).
+Cochez les 4 points pour activer « Valider le paiement », ou cliquez sur « Refuser : paiement introuvable ».
+Astuce : réservez avec Awa côté patient, saisissez une référence, puis validez-la ici : son rendez-vous passe à « Confirmé ».
+Pour remettre les données de départ : relancez `pnpm --filter @smartrdv/api db:demo`.
 
 ## Problèmes fréquents
 

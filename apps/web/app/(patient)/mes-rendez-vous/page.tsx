@@ -1,11 +1,11 @@
 import { DELAI_ANNULATION_AVEC_CREDIT_HEURES } from "@smartrdv/shared";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BoutonAnnuler } from "../../components/BoutonAnnuler";
-import { Statut } from "../../components/Statut";
-import { appelApi } from "../../lib/api";
-import { formatJourHeure } from "../../lib/format";
-import type { RendezVous } from "../../lib/types";
+import { BoutonAnnuler } from "../../../components/BoutonAnnuler";
+import { Statut } from "../../../components/Statut";
+import { appelApi } from "../../../lib/api";
+import { formatJourHeure } from "../../../lib/format";
+import type { RendezVous } from "../../../lib/types";
 
 const ANNULABLES = new Set(["en_attente_paiement", "confirme"]);
 const ACTIFS = new Set(["en_attente_paiement", "paiement_a_verifier", "confirme", "report_propose"]);

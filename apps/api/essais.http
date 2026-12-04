@@ -80,3 +80,25 @@ x-patient-id: {{awa}}
 
 ### 11. Erreur de saisie : région inconnue (400, avec le champ à corriger)
 GET {{api}}/medecins?specialite=1&region=paris
+
+### =====================================================================
+### Écran admin « Paiements à vérifier » (identification provisoire : en-tête x-admin-id)
+### =====================================================================
+@admin = 00000000-0000-4000-8000-0000000000d1
+
+### 12. Liste des paiements à vérifier et chiffres du haut de l'écran
+# @name aVerifier
+GET {{api}}/admin/paiements?statut=a_verifier
+x-admin-id: {{admin}}
+
+### 13. Valider le premier paiement (référence trouvée dans le relevé) : rendez-vous confirmé
+POST {{api}}/admin/paiements/{{aVerifier.response.body.$.paiements[0].id}}/validation
+x-admin-id: {{admin}}
+
+### 14. Le valider une 2e fois : refus 409 (déjà traité)
+POST {{api}}/admin/paiements/{{aVerifier.response.body.$.paiements[0].id}}/refus
+x-admin-id: {{admin}}
+
+### 15. Un patient qui se fait passer pour un admin : refus 403
+GET {{api}}/admin/paiements
+x-admin-id: {{awa}}

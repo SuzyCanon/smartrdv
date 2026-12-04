@@ -55,3 +55,26 @@ export interface RendezVous {
   verificationAvant: string | null;
   paiement?: InstructionsPaiement;
 }
+
+export type StatutPaiement = "a_verifier" | "verifie" | "rejete";
+
+export interface PaiementAdmin {
+  id: string;
+  statut: StatutPaiement;
+  operateur: OperateurMobileMoney;
+  reference: string;
+  montantFcfa: number;
+  soumisLe: string;
+  echeance: string;
+  enRetard: boolean;
+  tentativesEnDouble: number;
+  patient: { prenom: string; nom: string; telephoneMasque: string | null };
+  rendezVous: { id: string; debut: string; medecin: string };
+}
+
+export interface IndicateursPaiements {
+  aVerifier: number;
+  enRetard: number;
+  refuses30Jours: number;
+  referencesEnDouble7Jours: number;
+}

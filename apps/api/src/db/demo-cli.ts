@@ -19,7 +19,7 @@ try {
   await client.query("BEGIN");
   await client.query(sql);
   await client.query("COMMIT");
-  console.log("Données de démonstration chargées (patients : Awa et Brice)");
+  console.log("Données de démonstration chargées (patients : Awa, Brice, Chantal, Hervé ; admin : admin@exemple.test)");
 } catch (erreur) {
   await client.query("ROLLBACK");
   throw erreur;

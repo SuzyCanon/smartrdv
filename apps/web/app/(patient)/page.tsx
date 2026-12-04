@@ -1,6 +1,6 @@
 import { LIBELLES_REGIONS, REGIONS_CAMEROUN } from "@smartrdv/shared";
-import { appelApi } from "../lib/api";
-import type { Specialite } from "../lib/types";
+import { appelApi } from "../../lib/api";
+import type { Specialite } from "../../lib/types";
 
 // Page d'accueil : recherche d'un médecin par spécialité et région.
 export default async function Accueil() {

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { FormulairePaiement } from "../../../components/FormulairePaiement";
-import { Statut } from "../../../components/Statut";
-import { appelApi } from "../../../lib/api";
-import { formatHeure, formatJourHeure } from "../../../lib/format";
-import type { RendezVous } from "../../../lib/types";
+import { FormulairePaiement } from "../../../../components/FormulairePaiement";
+import { Statut } from "../../../../components/Statut";
+import { appelApi } from "../../../../lib/api";
+import { formatHeure, formatJourHeure } from "../../../../lib/format";
+import type { RendezVous } from "../../../../lib/types";
 
 // Un rendez-vous : écran de paiement s'il attend les 500 FCFA, sinon son état.
 export default async function PageRendezVous({ params }: { params: Promise<{ id: string }> }) {

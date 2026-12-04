@@ -12,7 +12,9 @@ DELETE FROM creneau       WHERE medecin_id::text LIKE '00000000-0000-4000-8000-%
 DELETE FROM prestation    WHERE medecin_id::text LIKE '00000000-0000-4000-8000-%';
 DELETE FROM medecin       WHERE utilisateur_id::text LIKE '00000000-0000-4000-8000-%';
 DELETE FROM patient       WHERE utilisateur_id::text LIKE '00000000-0000-4000-8000-%';
-DELETE FROM utilisateur   WHERE id::text LIKE '00000000-0000-4000-8000-%';
+-- Les comptes cités dans le journal d'audit sont gardés : ce journal ne peut jamais être effacé.
+DELETE FROM utilisateur   WHERE id::text LIKE '00000000-0000-4000-8000-%'
+  AND id NOT IN (SELECT acteur_id FROM journal_audit WHERE acteur_id IS NOT NULL);
 
 -- Identifiants fixes pour que les exemples (essais.http) fonctionnent : Cardiologie = 1, Pédiatrie = 5...
 INSERT INTO specialite (id, libelle) VALUES
@@ -23,14 +25,20 @@ SELECT setval(pg_get_serial_sequence('specialite', 'id'), (SELECT max(id) FROM s
 INSERT INTO utilisateur (id, cognito_sub, role, telephone, email) VALUES
   ('00000000-0000-4000-8000-0000000000a1', 'demo-awa',    'patient', '+237650000101', 'awa@exemple.test'),
   ('00000000-0000-4000-8000-0000000000a2', 'demo-brice',  'patient', '+237650000102', 'brice@exemple.test'),
+  ('00000000-0000-4000-8000-0000000000a3', 'demo-chantal','patient', '+237650000103', NULL),
+  ('00000000-0000-4000-8000-0000000000a4', 'demo-herve',  'patient', '+237650000104', NULL),
   ('00000000-0000-4000-8000-0000000000c1', 'demo-carine', 'medecin', '+237690000201', NULL),
   ('00000000-0000-4000-8000-0000000000c2', 'demo-paul',   'medecin', '+237690000202', NULL),
   ('00000000-0000-4000-8000-0000000000c3', 'demo-mireille','medecin','+237690000203', NULL),
-  ('00000000-0000-4000-8000-0000000000c4', 'demo-ibrahim','medecin', '+237690000204', NULL);
+  ('00000000-0000-4000-8000-0000000000c4', 'demo-ibrahim','medecin', '+237690000204', NULL),
+  ('00000000-0000-4000-8000-0000000000d1', 'demo-admin',  'admin',   NULL,            'admin@exemple.test')
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO patient (utilisateur_id, prenom, nom, consentement_le, consentement_version) VALUES
   ('00000000-0000-4000-8000-0000000000a1', 'Awa', 'Démo', now(), 'v1'),
-  ('00000000-0000-4000-8000-0000000000a2', 'Brice', 'Démo', now(), 'v1');
+  ('00000000-0000-4000-8000-0000000000a2', 'Brice', 'Démo', now(), 'v1'),
+  ('00000000-0000-4000-8000-0000000000a3', 'Chantal', 'Démo', now(), 'v1'),
+  ('00000000-0000-4000-8000-0000000000a4', 'Hervé', 'Démo', now(), 'v1');
 
 INSERT INTO medecin (utilisateur_id, prenom, nom, specialite_id, numero_onmc, statut, region, ville, adresse_cabinet, presentation)
 SELECT v.id::uuid, v.prenom, v.nom, s.id, v.onmc, 'valide', v.region::region_cameroun, v.ville, v.adresse, v.presentation
@@ -60,3 +68,22 @@ WHERE m.utilisateur_id::text LIKE '00000000-0000-4000-8000-%'
 
 -- Awa a déjà un crédit de 500 FCFA (comme si le médecin avait annulé un rendez-vous).
 INSERT INTO credit (patient_id, origine) VALUES ('00000000-0000-4000-8000-0000000000a1', 'geste_admin');
+
+-- Deux paiements à vérifier pour l'écran admin (/admin/paiements) :
+-- Chantal chez le Dr Mbarga (MTN, reçu il y a 25 min) et Hervé chez le Dr Ekotto (Orange, délai de 2 h dépassé).
+-- (Awa et Brice restent libres pour essayer le parcours de réservation.)
+WITH demandes (patient_id, medecin_id, rang, operateur, reference, soumis_il_y_a) AS (VALUES
+  ('00000000-0000-4000-8000-0000000000a3'::uuid, '00000000-0000-4000-8000-0000000000c1'::uuid, 9, 'mtn'::operateur_mm,    'MP' || to_char(now(), 'YYMMDD') || '.DEMO.4521', interval '25 minutes'),
+  ('00000000-0000-4000-8000-0000000000a4'::uuid, '00000000-0000-4000-8000-0000000000c3'::uuid, 4, 'orange'::operateur_mm, 'PP' || to_char(now(), 'YYMMDD') || '.DEMO.7788', interval '130 minutes')
+), rdv AS (
+  INSERT INTO rendez_vous (creneau_id, patient_id, prestation_id, statut)
+  SELECT (SELECT id FROM creneau WHERE medecin_id = d.medecin_id ORDER BY debut OFFSET d.rang LIMIT 1),
+         d.patient_id,
+         (SELECT id FROM prestation WHERE medecin_id = d.medecin_id AND libelle = 'Première consultation'),
+         'paiement_a_verifier'
+  FROM demandes d
+  RETURNING id, patient_id
+)
+INSERT INTO paiement_frais (rendez_vous_id, operateur, reference, soumis_le, echeance)
+SELECT rdv.id, d.operateur, d.reference, now() - d.soumis_il_y_a, now() - d.soumis_il_y_a + interval '2 hours'
+FROM rdv JOIN demandes d ON d.patient_id = rdv.patient_id;
