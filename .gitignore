@@ -7,5 +7,7 @@ coverage/
 # Jamais de secrets dans le dépôt (voir le plan DevSecOps)
 .env
 .env.*
+# Le modèle sans secret, lui, est publié
+!.env.exemple
 *.tsbuildinfo
 next-env.d.ts

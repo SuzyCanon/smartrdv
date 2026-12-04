@@ -1,6 +1,6 @@
 # Tester SmartRDV sur son ordinateur (Windows + VS Code)
 
-Durée : environ 30 minutes la première fois, 2 minutes ensuite.
+Durée : environ 30 minutes la première fois, 1 minute ensuite.
 
 ## 1. Installer les outils (une seule fois)
 
@@ -51,16 +51,37 @@ Les fois suivantes : `docker start smartrdv-pg`.
 
 ## 5. Créer les tables, charger les données de démo, démarrer l'API
 
+La première fois seulement, créez le fichier `.env` qui contient l'adresse de la base
+(il est ignoré par Git : il ne part jamais sur GitHub) :
+
+```powershell
+Copy-Item apps/api/.env.exemple apps/api/.env     # Mac ou Linux : cp apps/api/.env.exemple apps/api/.env
+```
+
+Puis :
+
 ```powershell
 pnpm build
-$env:DATABASE_URL = "postgres://postgres:smartrdv@localhost:5432/smartrdv"
 pnpm --filter @smartrdv/api db:migrer    # crée les tables
 pnpm --filter @smartrdv/api db:demo      # 4 médecins, 4 patients, 1 admin, créneaux sur 14 jours
 pnpm --filter @smartrdv/api start        # l'API écoute sur http://localhost:3000
 ```
 
-Sur Mac ou Linux, remplacez la ligne `$env:…` par `export DATABASE_URL=postgres://postgres:smartrdv@localhost:5432/smartrdv`.
-`db:demo` peut être relancé à tout moment pour repartir de zéro.
+Les commandes lisent `DATABASE_URL` dans `apps/api/.env`. Si vous tapez aussi `$env:DATABASE_URL = …`
+dans le terminal, c'est la valeur du terminal qui l'emporte.
+
+**Les fois suivantes**, les tables et les données restent dans le conteneur Docker. Il suffit de :
+
+```powershell
+docker start smartrdv-pg
+pnpm --filter @smartrdv/api start
+```
+
+À refaire seulement dans certains cas :
+- après un `git pull` : `pnpm build` puis `db:migrer` (il n'applique que les nouvelles migrations) ;
+- pour repartir des données de départ, ou au bout de 14 jours (les créneaux de démo partent du jour du chargement) : `db:demo`.
+
+Les données ne sont perdues que si le conteneur est supprimé (`docker rm smartrdv-pg`).
 
 Vérification : ouvrez http://localhost:3000/sante dans le navigateur, vous devez voir `{"statut":"ok"}`.
 
@@ -99,6 +120,7 @@ Pour remettre les données de départ : relancez `pnpm --filter @smartrdv/api db
 
 ## Problèmes fréquents
 
-- `DATABASE_URL manquante` : la ligne `$env:DATABASE_URL = …` n'a pas été tapée dans CE terminal.
+- `DATABASE_URL manquante` : le fichier `apps/api/.env` n'existe pas (voir l'étape 5).
+- `bad option: --env-file-if-exists` : Node.js est trop ancien, installez la version 22 la plus récente.
 - `ECONNREFUSED 127.0.0.1:5432` : la base n'est pas démarrée (`docker start smartrdv-pg`).
 - `port 5432 already in use` : un autre PostgreSQL tourne déjà ; utilisez `-p 5433:5432` et `localhost:5433` dans l'adresse.
