@@ -10,3 +10,8 @@ reason = "glob (gravité moyenne) : utilisé seulement par Testcontainers pendan
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-01-15
 reason = "minimatch (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-15
+reason = "minimatch 9 (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production (décision du 4 déc. 2026)"
