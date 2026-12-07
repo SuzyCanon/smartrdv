@@ -12,6 +12,9 @@ export const MAX_RDV_A_VENIR = 2;
 /** Une annulation par le patient plus de 24 h avant donne un crédit. */
 export const DELAI_ANNULATION_AVEC_CREDIT_HEURES = 24;
 
+/** Le patient reçoit un e-mail de rappel 24 h avant son rendez-vous (e-mail seulement, pas de SMS). */
+export const DELAI_RAPPEL_HEURES = 24;
+
 /** Un administrateur vérifie la référence de paiement dans les 2 h (entre 8 h et 20 h). */
 export const DELAI_VERIFICATION_PAIEMENT_HEURES = 2;
 export const HEURE_DEBUT_VERIFICATION = 8;

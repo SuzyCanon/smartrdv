@@ -72,7 +72,7 @@ INSERT INTO credit (patient_id, origine) VALUES ('00000000-0000-4000-8000-000000
 
 -- Deux paiements à vérifier pour l'écran admin (/admin/paiements) :
 -- Chantal chez le Dr Mbarga (MTN, reçu il y a 25 min) et Hervé chez le Dr Ekotto (Orange, délai de 2 h dépassé).
--- (Awa et Brice restent libres pour essayer le parcours de réservation.)
+-- (Awa reste libre pour essayer le parcours de réservation ; Brice a un seul rendez-vous, voir la fin du fichier.)
 WITH demandes (patient_id, medecin_id, rang, operateur, reference, soumis_il_y_a) AS (VALUES
   ('00000000-0000-4000-8000-0000000000a3'::uuid, '00000000-0000-4000-8000-0000000000c1'::uuid, 9, 'mtn'::operateur_mm,    'MP' || to_char(now(), 'YYMMDD') || '.DEMO.4521', interval '25 minutes'),
   ('00000000-0000-4000-8000-0000000000a4'::uuid, '00000000-0000-4000-8000-0000000000c3'::uuid, 4, 'orange'::operateur_mm, 'PP' || to_char(now(), 'YYMMDD') || '.DEMO.7788', interval '130 minutes')
@@ -88,3 +88,23 @@ WITH demandes (patient_id, medecin_id, rang, operateur, reference, soumis_il_y_a
 INSERT INTO paiement_frais (rendez_vous_id, operateur, reference, soumis_le, echeance)
 SELECT rdv.id, d.operateur, d.reference, now() - d.soumis_il_y_a, now() - d.soumis_il_y_a + interval '2 hours'
 FROM rdv JOIN demandes d ON d.patient_id = rdv.patient_id;
+
+-- Rappel par e-mail : Brice a un rendez-vous CONFIRMÉ dans 20 h chez le Dr Ngono,
+-- pour que « rappels:envoyer » ait un rappel à envoyer. Le créneau est fait sur mesure
+-- (on enlève d'abord le créneau de démo du Dr Ngono qui le chevaucherait).
+DELETE FROM creneau
+ WHERE medecin_id = '00000000-0000-4000-8000-0000000000c2'
+   AND tstzrange(debut, fin) && tstzrange(date_trunc('hour', now() + interval '20 hours'),
+                                          date_trunc('hour', now() + interval '20 hours') + interval '30 minutes');
+WITH c AS (
+  INSERT INTO creneau (medecin_id, debut, fin)
+  VALUES ('00000000-0000-4000-8000-0000000000c2',
+          date_trunc('hour', now() + interval '20 hours'),
+          date_trunc('hour', now() + interval '20 hours') + interval '30 minutes')
+  RETURNING id
+)
+INSERT INTO rendez_vous (creneau_id, patient_id, prestation_id, statut)
+SELECT c.id, '00000000-0000-4000-8000-0000000000a2',
+       (SELECT id FROM prestation WHERE medecin_id = '00000000-0000-4000-8000-0000000000c2' AND libelle = 'Consultation de suivi'),
+       'confirme'
+FROM c;

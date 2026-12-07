@@ -42,8 +42,8 @@ export default async function PageRendezVous({ params }: { params: Promise<{ id:
       )}
       {r.statut === "confirme" && (
         <p className="info ok">
-          Rendez-vous confirmé{r.payeAvecCredit ? " (payé avec un crédit)" : ""}. Vous recevrez un rappel par e-mail la veille et
-          un SMS à confirmer en répondant « OUI ».
+          Rendez-vous confirmé{r.payeAvecCredit ? " (payé avec un crédit)" : ""}. Vous recevrez un e-mail de rappel la veille,
+          avec un lien pour confirmer votre présence.
         </p>
       )}
       {r.statut === "reservation_expiree" && (
