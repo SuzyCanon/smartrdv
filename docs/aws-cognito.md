@@ -35,7 +35,7 @@ SES coûte environ 0,10 $ pour 1 000 e-mails. Sources : [prix Cognito](https://a
 ## Étape 1 : créer et protéger le compte AWS (une seule fois, environ 30 min)
 
 1. Créez le compte sur https://aws.amazon.com/fr/ avec une **adresse e-mail de la société** (par exemple
-   `aws@votre-domaine`), pas une adresse personnelle. Indiquez la société allemande comme titulaire.
+   `aws@smart-rdv.com`), pas une adresse personnelle. Indiquez la société allemande comme titulaire.
 2. **Protégez le compte principal** (*root*) : Menu du compte > « Informations d'identification de sécurité » >
    ajoutez une **MFA** (passkey ou appli d'authentification). Ensuite, n'utilisez plus ce compte au quotidien.
 3. Créez votre utilisateur de tous les jours avec **IAM Identity Center** (IAM : *Identity and Access Management*,
@@ -61,7 +61,7 @@ Cognito ne peut envoyer les codes de connexion par e-mail qu'avec **votre** SES.
 
 **Pour la production** (à faire quelques jours avant l'ouverture, car Amazon répond en 1 à 3 jours) :
 
-1. Il faut un **nom de domaine** à la société (par exemple `smartrdv.cm`). « Identités » > « Créer une identité » >
+1. Il faut un **nom de domaine** à la société (**`smart-rdv.com`**, choisi le 7 déc. 2026). « Identités » > « Créer une identité » >
    **Domaine**. SES donne 3 lignes **DKIM** (une signature qui prouve que l'e-mail vient bien de vous) à ajouter chez
    le vendeur du domaine. Ajoutez aussi une ligne **DMARC** (`_dmarc`, valeur `v=DMARC1; p=none;`) pour éviter les spams.
 2. Demandez la **sortie du bac à sable** : SES > « Tableau de bord du compte » > « Demander l'accès à la production ».
@@ -168,21 +168,52 @@ Pour revenir au mode démo, remettez `AUTH_MODE=demo` des deux côtés.
 
 ## Étape 7 : la production
 
+### 7 a. Acheter le domaine `smart-rdv.com`
+
+Choisi le 7 déc. 2026 (`smartrdv.com` était déjà pris). Le registre .com n'en a aucune fiche, il est donc
+*probablement* libre : le vendeur le confirmera au moment de payer. Achetez-le **au nom de la société**.
+
+- **Route 53** (le service de domaines d'Amazon) : console AWS > Route 53 > « Enregistrer un domaine ».
+  - Avantages : tout est dans le même compte. Amazon ajoute lui-même les lignes DNS (le « carnet d'adresses »
+    d'Internet) pour SES et pour les certificats, donc moins d'erreurs.
+  - Inconvénients : environ 15 $ par an + 0,50 $ par mois pour la zone DNS ; tout repose sur un seul fournisseur ;
+    console surtout en anglais.
+- **Un vendeur comme OVH ou Gandi** : interface en français, parfois moins cher, mais les lignes DNS sont à recopier à la main.
+
+Activez le **renouvellement automatique** et le **verrouillage du transfert** : un domaine perdu, c'est le site et
+les e-mails perdus.
+
+### 7 b. Les adresses de production
+
+| Adresse | Rôle |
+|---|---|
+| `https://smart-rdv.com` | le site des patients |
+| `https://connexion.smart-rdv.com` | les pages de connexion Cognito des patients |
+| `https://admin.smart-rdv.com` | l'espace admin (adresse séparée, se réglera avec l'hébergement) |
+| `https://connexion-equipe.smart-rdv.com` | les pages de connexion Cognito de l'équipe |
+| `noreply@smart-rdv.com` | l'expéditeur des e-mails (SES) |
+
+Chaque annuaire a besoin de **son propre** sous-domaine de connexion. Pour un sous-domaine à vous, Cognito demande :
+un **certificat** (ACM, *AWS Certificate Manager*, gratuit) créé dans la région **us-east-1 (Virginie)**, même si
+l'annuaire est à Francfort, et que `smart-rdv.com` lui-même pointe déjà quelque part (le site).
+
+- Avantage : le patient reste sur une adresse SmartRDV, ce qui inspire confiance.
+- Inconvénient : un peu plus de réglages qu'avec l'adresse gratuite `...amazoncognito.com`.
+
+**Passkeys de l'équipe** : dans l'annuaire « équipe », mettez le **domaine de la passkey** (*relying party ID*) sur
+`smart-rdv.com`. Ainsi, une passkey reste valable même si on change plus tard de sous-domaine. **Réglez-le avant que
+quiconque crée sa passkey** : si on le change ensuite, chacun doit recréer la sienne.
+
+### 7 c. Les annuaires de production
+
 Refaites les étapes 3 et 4 avec des annuaires **séparés** (`smartrdv-patients`, `smartrdv-equipe`). Ainsi, les essais
-ne touchent jamais les vrais comptes. Changez seulement les adresses :
+ne touchent jamais les vrais comptes. Seules les adresses changent :
 
-- URL de rappel : `https://<adresse du site>/connexion/retour`, `https://<adresse du site>/admin/connexion/retour`,
-  `https://<adresse du site>/admin/paiements` ;
-- URL de déconnexion : `https://<adresse du site>/` et `https://<adresse du site>/admin/deconnecte`.
+- patients : URL de rappel `https://smart-rdv.com/connexion/retour`, URL de déconnexion `https://smart-rdv.com/` ;
+- équipe : URL de rappel `https://admin.smart-rdv.com/admin/connexion/retour` et `https://admin.smart-rdv.com/admin/paiements`,
+  URL de déconnexion `https://admin.smart-rdv.com/admin/deconnecte`.
 
-À décider **avant** que l'équipe crée ses passkeys :
-
-- **Domaine de connexion** : soit le domaine Cognito gratuit (`...amazoncognito.com`), soit un sous-domaine à vous
-  (par exemple `connexion.smartrdv.cm`, qui demande un certificat dans la région us-east-1).
-  - Avantage du sous-domaine : le patient reste sur une adresse SmartRDV, ce qui inspire confiance.
-  - Inconvénient : un peu plus de réglages.
-  - **Attention** : une passkey est liée à ce domaine. Si on change de domaine plus tard, chacun doit recréer sa passkey.
-- **Adresse séparée pour l'admin** (par exemple `admin.smartrdv.cm`) : prévue, elle se réglera avec l'hébergement.
+(Si l'admin reste d'abord sur `https://smart-rdv.com/admin`, mettez ces adresses-là ; on pourra en ajouter d'autres.)
 
 Les variables de production (dont les **secrets**) seront rangées dans le coffre de l'hébergeur (par exemple AWS
 Secrets Manager), jamais dans un fichier sur GitHub. Le mode démo est **refusé** en production : l'API et le site
