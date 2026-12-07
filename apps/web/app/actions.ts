@@ -74,3 +74,11 @@ export async function choisirPatientDemo(formulaire: FormData) {
   const retour = String(formulaire.get("retour") ?? "");
   redirect(retour.startsWith("/") && !retour.startsWith("//") ? retour : "/mes-rendez-vous");
 }
+
+/** Le patient clique sur « Je confirme ma présence » depuis le lien de l'e-mail de rappel (pas besoin d'être connecté). */
+export async function confirmerPresence(_etat: EtatFormulaire, formulaire: FormData): Promise<EtatFormulaire> {
+  const jeton = String(formulaire.get("jeton") ?? "");
+  const reponse = await appelApi(`/confirmations/${encodeURIComponent(jeton)}`, { methode: "POST" });
+  if (!reponse.ok) return { erreur: reponse.message };
+  redirect(`/confirmer/${encodeURIComponent(jeton)}`);
+}

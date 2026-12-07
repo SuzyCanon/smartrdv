@@ -6,12 +6,12 @@ import type { OperateurMobileMoney } from "@smartrdv/shared";
 import type { InfosEmailPaiement } from "../domaine/emails-paiement.js";
 import type { StatutPaiement, StatutRendezVous } from "../domaine/regles-reservation.js";
 
-/** Envoyer un SMS (code de connexion, confirmation « OUI » la veille). */
+/** Envoyer un SMS : pas utilisé pendant le pilote (tout passe par e-mail), gardé pour plus tard. */
 export interface EnvoyeurSms {
   envoyer(telephone: string, message: string): Promise<void>;
 }
 
-/** Envoyer un e-mail (résultat de la vérification du paiement, rappel 24 h avant). Amazon SES en production. */
+/** Envoyer un e-mail (résultat du paiement, rappel et confirmation de présence 24 h avant). Amazon SES en production. */
 export interface EnvoyeurEmail {
   envoyer(destinataire: string, sujet: string, texte: string): Promise<void>;
 }

@@ -1,11 +1,12 @@
 /**
  * Choisit QUEL outil envoie les e-mails, selon la variable EMAIL_MODE :
  *   - « journal » (par défaut hors production) : l'e-mail est affiché dans le terminal de l'API ;
- *   - « ses » : Amazon SES (pas encore branché, voir la PR).
+ *   - « ses » : Amazon SES (voir envoyeur-email-ses.ts pour les réglages).
  * Le reste de l'API ne connaît que le port EnvoyeurEmail : changer d'outil ne touche qu'ici.
  */
 import { Global, Module } from "@nestjs/common";
 import { EnvoyeurEmailJournal } from "./envoyeur-email-journal.js";
+import { creerEnvoyeurEmailSes } from "./envoyeur-email-ses.js";
 
 export const ENVOYEUR_EMAIL = Symbol("ENVOYEUR_EMAIL");
 
@@ -17,7 +18,7 @@ export function creerEnvoyeurEmail(env: NodeJS.ProcessEnv = process.env) {
     }
     return new EnvoyeurEmailJournal();
   }
-  if (mode === "ses") throw new Error("Amazon SES n'est pas encore branché : utilisez EMAIL_MODE=journal en local");
+  if (mode === "ses") return creerEnvoyeurEmailSes(env);
   throw new Error(`EMAIL_MODE inconnu : « ${mode} » (valeurs possibles : journal, ses)`);
 }
 
