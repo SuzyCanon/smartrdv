@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { modeConnexion } from "../../../../lib/connexion";
 import { choisirAdminDemo } from "../../../actions-admin";
 
 /**
@@ -6,7 +7,7 @@ import { choisirAdminDemo } from "../../../actions-admin";
  * Remplacé plus tard par la connexion par passkey (Amazon Cognito). Page introuvable en production.
  */
 export default function DemoAdmin() {
-  if (process.env.NODE_ENV === "production") notFound();
+  if (modeConnexion() !== "demo") notFound();
   return (
     <section className="admin-etroit">
       <h1>Mode démo</h1>

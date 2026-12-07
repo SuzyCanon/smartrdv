@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SymboleLogo } from "../../components/Logo";
+import { seDeconnecter } from "../actions";
 import { patientConnecte } from "../../lib/api";
+import { modeConnexion } from "../../lib/connexion";
 
 // Espace patient : en-tête blanc de la maquette (logo, « Santé », liens) et contenu centré.
 export default async function LayoutPatient({ children }: { children: ReactNode }) {
   const patient = await patientConnecte();
+  const demo = modeConnexion() === "demo";
   return (
     <>
       <header className="entete">
@@ -21,14 +24,23 @@ export default async function LayoutPatient({ children }: { children: ReactNode 
             <Link href="/">Trouver un médecin</Link>
             <Link href="/mes-rendez-vous">Mes rendez-vous</Link>
           </nav>
-          {!patient && (
-            <Link href="/demo" className="bouton-ciel">
+          {/* Un simple <a> (pas <Link>) : <Link> visite la page en avance, ce qui lancerait une connexion pour rien. */}
+          {!patient ? (
+            <a href="/connexion" className="bouton-ciel">
               Se connecter
-            </Link>
+            </a>
+          ) : (
+            !demo && (
+              <form action={seDeconnecter}>
+                <button type="submit" className="bouton-ciel">
+                  Se déconnecter
+                </button>
+              </form>
+            )
           )}
         </div>
       </header>
-      {process.env.NODE_ENV !== "production" && (
+      {demo && (
         <p className="bandeau-demo">
           Mode démo : {patient ? "patient de démonstration connecté" : "aucun patient connecté"} · <Link href="/demo">changer</Link> · <Link href="/admin">espace admin</Link>
         </p>

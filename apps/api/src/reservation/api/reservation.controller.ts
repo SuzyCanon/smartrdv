@@ -10,13 +10,13 @@ import { Body, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Us
 import { type DemandeReservation, demandeReservation, type SaisiePaiement, saisiePaiement } from "@smartrdv/shared";
 import { ErreurMetier } from "../../commun/erreur-metier.js";
 import { ValidationZod } from "../../commun/validation-zod.js";
-import { GardePatientProvisoire, PatientConnecte } from "../../identification/identification-provisoire.js";
+import { GardePatient, PatientConnecte } from "../../identification/gardes.js";
 import { LecturesRendezVousPostgres } from "../adaptateurs/lectures-rendez-vous-postgres.js";
 import { instructionsPaiement, ServiceReservation } from "../application/service-reservation.js";
 import { HORLOGE, type Horloge } from "../../commun/horloge.module.js";
 
 @Controller("rendez-vous")
-@UseGuards(GardePatientProvisoire)
+@UseGuards(GardePatient)
 export class ReservationController {
   constructor(
     @Inject(ServiceReservation) private readonly service: ServiceReservation,

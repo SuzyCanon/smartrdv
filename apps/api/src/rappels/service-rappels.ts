@@ -28,7 +28,7 @@ export class ServiceRappels {
     private readonly pool: pg.Pool,
     private readonly horloge: Horloge,
     private readonly envoyeurEmail: EnvoyeurEmail,
-    /** Adresse du site, pour fabriquer le lien de confirmation (ex. https://smartrdv.cm). */
+    /** Adresse du site, pour fabriquer le lien de confirmation (ex. https://smart-rdv.com). */
     private readonly adresseSite: string,
   ) {}
 

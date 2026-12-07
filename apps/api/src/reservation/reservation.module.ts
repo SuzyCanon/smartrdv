@@ -2,8 +2,6 @@
 import { Module } from "@nestjs/common";
 import type pg from "pg";
 import { POOL } from "../db/base.module.js";
-import { GardeAdminProvisoire } from "../identification/identification-admin-provisoire.js";
-import { GardePatientProvisoire } from "../identification/identification-provisoire.js";
 import { DepotReservationPostgres } from "./adaptateurs/depot-reservation-postgres.js";
 import { LecturesAdminPostgres } from "./adaptateurs/lectures-admin-postgres.js";
 import { LecturesRendezVousPostgres } from "./adaptateurs/lectures-rendez-vous-postgres.js";
@@ -18,8 +16,6 @@ import type { EnvoyeurEmail } from "./ports/index.js";
 @Module({
   controllers: [ReservationController, AdminPaiementsController],
   providers: [
-    GardePatientProvisoire,
-    GardeAdminProvisoire,
     { provide: LecturesAdminPostgres, inject: [POOL], useFactory: (pool: pg.Pool) => new LecturesAdminPostgres(pool) },
     {
       provide: ServicePaiementsAdmin,

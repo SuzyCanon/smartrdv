@@ -6,7 +6,8 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { appelApi, COOKIE_ADMIN_DEMO } from "../lib/api";
+import { appelApi, exigerAdmin } from "../lib/api";
+import { COOKIE_ADMIN_DEMO, finSession, modeConnexion } from "../lib/connexion";
 
 export type EtatDecision = { erreur?: string };
 
@@ -22,7 +23,7 @@ export async function deciderPaiement(_etat: EtatDecision, formulaire: FormData)
   const chemin = `/admin/paiements/${encodeURIComponent(paiementId)}/${decision === "valider" ? "validation" : "refus"}`;
   const reponse = await appelApi<{ emailEnvoye: boolean }>(chemin, { methode: "POST", admin: true });
   if (!reponse.ok) {
-    if (reponse.statut === 401) redirect("/admin/demo");
+    exigerAdmin(reponse);
     return { erreur: reponse.message };
   }
   revalidatePath("/admin/paiements");
@@ -31,9 +32,18 @@ export async function deciderPaiement(_etat: EtatDecision, formulaire: FormData)
   redirect(`/admin/paiements?fait=${decision === "valider" ? "valide" : "refuse"}&email=${email}`);
 }
 
+/** Se déconnecter de l'espace admin (sur le site, puis chez Cognito). */
+export async function seDeconnecterAdmin() {
+  if (modeConnexion() === "demo") {
+    (await cookies()).delete({ name: COOKIE_ADMIN_DEMO, path: "/admin" });
+    redirect("/admin/demo");
+  }
+  redirect(await finSession("equipe"));
+}
+
 /** Mode démo : « se connecter » comme l'admin de démonstration (refusé en production). */
 export async function choisirAdminDemo(formulaire: FormData) {
-  if (process.env.NODE_ENV === "production") redirect("/");
+  if (modeConnexion() !== "demo") redirect("/admin/connexion");
   const id = String(formulaire.get("admin") ?? "");
   const jar = await cookies();
   if (/^[0-9a-f-]{36}$/i.test(id)) {

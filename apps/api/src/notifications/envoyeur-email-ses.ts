@@ -2,8 +2,8 @@
  * Envoyeur d'e-mails de production : Amazon SES (Simple Email Service), avec la librairie officielle d'AWS.
  *
  * Réglages (variables d'environnement) :
- *   EMAIL_EXPEDITEUR   adresse d'envoi, sur un domaine vérifié dans SES (ex. « SmartRDV <rdv@smartrdv.cm> »)
- *   EMAIL_REPONSE_A    (facultatif) adresse où arrivent les réponses des patients (ex. support@smartrdv.cm)
+ *   EMAIL_EXPEDITEUR   adresse d'envoi, sur un domaine vérifié dans SES (ex. « SmartRDV <rdv@smart-rdv.com> »)
+ *   EMAIL_REPONSE_A    (facultatif) adresse où arrivent les réponses des patients (ex. support@smart-rdv.com)
  *   AWS_REGION         région AWS de SES (ex. eu-central-1, Francfort, pour rester en Europe / RGPD)
  * Les identifiants AWS ne sont JAMAIS écrits dans le code : en production, ils viennent du rôle
  * attribué au serveur par AWS ; la librairie les trouve toute seule.

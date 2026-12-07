@@ -96,7 +96,8 @@ Sans l'extension, dans PowerShell :
 Invoke-RestMethod "http://localhost:3000/medecins?specialite=1&region=centre"
 ```
 
-L'API reconnaît le patient grâce à l'en-tête `x-patient-id` (identification **provisoire**, refusée en production).
+En mode démo (le réglage par défaut en local), l'API reconnaît le patient grâce à l'en-tête `x-patient-id`.
+Ce mode est **refusé en production**, où la connexion passe par Amazon Cognito (voir [aws-cognito.md](aws-cognito.md)).
 
 ## 7. Essayer le site (pages du patient)
 

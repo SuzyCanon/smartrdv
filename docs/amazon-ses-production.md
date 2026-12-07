@@ -14,12 +14,11 @@ Commencez donc tôt, bien avant le pilote.
 
 ## Étape 1. Avoir un nom de domaine (une seule fois)
 
-Les e-mails doivent partir d'une adresse à vous, par exemple `rdv@smartrdv.cm`. Une adresse Gmail ne convient pas :
+Les e-mails doivent partir d'une adresse à vous, par exemple `rdv@smart-rdv.com`. Une adresse Gmail ne convient pas :
 les messageries la prendraient pour du spam.
 
-- Achetez le domaine (ex. `smartrdv.cm` ou `smartrdv.com`) chez un registraire, ou dans **Route 53** (le service DNS d'Amazon).
-- **Avantage de Route 53** : SES ajoute lui-même les enregistrements DNS de l'étape 4 en un clic.
-  **Inconvénient** : un service AWS de plus (environ 0,50 $ par mois et par domaine).
+- Décision du 7 déc. 2026 : **`smart-rdv.com`**, acheté chez **Porkbun**. L'achat et la saisie des enregistrements
+  DNS chez Porkbun sont expliqués pas à pas dans [domaine-porkbun.md](domaine-porkbun.md).
 
 ## Étape 2. Sécuriser le compte AWS (une seule fois)
 
@@ -41,18 +40,18 @@ Prenez la **même région** pour SES, la base de données et l'API. Toutes les �
 
 Dans la console AWS : **Amazon SES → Configuration → Identities → Create identity → Domain**.
 
-1. Tapez votre domaine (`smartrdv.cm`).
+1. Tapez votre domaine (`smart-rdv.com`).
 2. Cochez **Easy DKIM**, clé **RSA 2048 bits**.
    DKIM (DomainKeys Identified Mail) est une signature : elle prouve que l'e-mail vient bien de vous.
-3. Cochez **Use a custom MAIL FROM domain** et tapez `mail.smartrdv.cm`.
+3. Cochez **Use a custom MAIL FROM domain** et tapez `mail.smart-rdv.com`.
    Cela permet à SPF (Sender Policy Framework, la liste des serveurs autorisés à envoyer pour vous) de fonctionner avec votre domaine.
-4. SES affiche des enregistrements DNS à ajouter chez votre registraire (ou automatiquement avec Route 53) :
+4. SES affiche des enregistrements DNS à ajouter chez Porkbun (voir [domaine-porkbun.md](domaine-porkbun.md), partie 3) :
    - 3 enregistrements **CNAME** pour DKIM ;
-   - 1 **MX** et 1 **TXT** (`v=spf1 include:amazonses.com ~all`) pour `mail.smartrdv.cm`.
+   - 1 **MX** et 1 **TXT** (`v=spf1 include:amazonses.com ~all`) pour `mail.smart-rdv.com`.
 5. Ajoutez vous-même un enregistrement **DMARC** (Domain-based Message Authentication), qui dit aux messageries
    quoi faire d'un e-mail qui prétend venir de vous sans les signatures :
-   - nom : `_dmarc.smartrdv.cm`, type **TXT** ;
-   - valeur pour commencer : `v=DMARC1; p=none; rua=mailto:dmarc@smartrdv.cm`
+   - nom : `_dmarc.smart-rdv.com`, type **TXT** ;
+   - valeur pour commencer : `v=DMARC1; p=none; rua=mailto:dmarc@smart-rdv.com`
    - après 2 à 4 semaines sans problème, passez à `p=quarantine` (les faux e-mails vont dans les spams).
 6. Attendez que l'identité passe à **Verified** (de quelques minutes à 72 h).
 
@@ -92,8 +91,8 @@ Politique (règles d'accès) à attacher au rôle, en remplaçant la région, le
     {
       "Effect": "Allow",
       "Action": "ses:SendEmail",
-      "Resource": "arn:aws:ses:eu-central-1:123456789012:identity/smartrdv.cm",
-      "Condition": { "StringEquals": { "ses:FromAddress": "rdv@smartrdv.cm" } }
+      "Resource": "arn:aws:ses:eu-central-1:123456789012:identity/smart-rdv.com",
+      "Condition": { "StringEquals": { "ses:FromAddress": "rdv@smart-rdv.com" } }
     }
   ]
 }
@@ -104,10 +103,10 @@ Politique (règles d'accès) à attacher au rôle, en remplaçant la région, le
 | Variable | Exemple | À quoi elle sert |
 |---|---|---|
 | `EMAIL_MODE` | `ses` | Envoyer pour de vrai (c'est la valeur par défaut en production). |
-| `EMAIL_EXPEDITEUR` | `SmartRDV <rdv@smartrdv.cm>` | L'expéditeur, sur le domaine vérifié à l'étape 4. |
-| `EMAIL_REPONSE_A` | `support@smartrdv.cm` | Où arrivent les réponses des patients (ex. paiement refusé par erreur). Une vraie boîte, lue chaque jour. |
+| `EMAIL_EXPEDITEUR` | `SmartRDV <rdv@smart-rdv.com>` | L'expéditeur, sur le domaine vérifié à l'étape 4. |
+| `EMAIL_REPONSE_A` | `support@smart-rdv.com` | Où arrivent les réponses des patients (ex. paiement refusé par erreur). Une vraie boîte, lue chaque jour. |
 | `AWS_REGION` | `eu-central-1` | La région choisie à l'étape 3. |
-| `SITE_URL` | `https://smartrdv.cm` | Pour le lien « Je confirme ma présence ». |
+| `SITE_URL` | `https://smart-rdv.com` | Pour le lien « Je confirme ma présence ». |
 
 L'API **refuse de démarrer** en production s'il manque `EMAIL_EXPEDITEUR`, `AWS_REGION` ou `SITE_URL` :
 mieux vaut une erreur visible tout de suite qu'aucun e-mail envoyé.

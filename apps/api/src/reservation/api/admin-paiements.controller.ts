@@ -6,7 +6,7 @@
  */
 import { BadRequestException, Controller, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Query, UseGuards } from "@nestjs/common";
 import { HORLOGE, type Horloge } from "../../commun/horloge.module.js";
-import { AdminConnecte, GardeAdminProvisoire } from "../../identification/identification-admin-provisoire.js";
+import { AdminConnecte, GardeAdmin } from "../../identification/gardes.js";
 import { LecturesAdminPostgres } from "../adaptateurs/lectures-admin-postgres.js";
 import { ServicePaiementsAdmin } from "../application/service-paiements-admin.js";
 import type { StatutPaiement } from "../domaine/regles-reservation.js";
@@ -14,7 +14,7 @@ import type { StatutPaiement } from "../domaine/regles-reservation.js";
 const STATUTS: StatutPaiement[] = ["a_verifier", "verifie", "rejete"];
 
 @Controller("admin/paiements")
-@UseGuards(GardeAdminProvisoire)
+@UseGuards(GardeAdmin)
 export class AdminPaiementsController {
   constructor(
     @Inject(ServicePaiementsAdmin) private readonly service: ServicePaiementsAdmin,
