@@ -3,6 +3,7 @@
  * Les adaptateurs (dossier ../adaptateurs) branchent les vrais outils dessus.
  */
 import type { OperateurMobileMoney } from "@smartrdv/shared";
+import type { InfosEmailPaiement } from "../domaine/emails-paiement.js";
 import type { StatutPaiement, StatutRendezVous } from "../domaine/regles-reservation.js";
 
 /** Envoyer un SMS (code de connexion, confirmation « OUI » la veille). */
@@ -10,7 +11,7 @@ export interface EnvoyeurSms {
   envoyer(telephone: string, message: string): Promise<void>;
 }
 
-/** Envoyer un e-mail (rappel 24 h avant) : sera branché sur Amazon SES. */
+/** Envoyer un e-mail (résultat de la vérification du paiement, rappel 24 h avant). Amazon SES en production. */
 export interface EnvoyeurEmail {
   envoyer(destinataire: string, sujet: string, texte: string): Promise<void>;
 }
@@ -82,6 +83,8 @@ export interface TransactionReservation {
   changerStatut(rendezVousId: string, statut: StatutRendezVous, annuleLe?: Date): Promise<void>;
   /** Lit un paiement de frais et son rendez-vous, et bloque les deux le temps de la décision. */
   lirePaiementPourDecision(paiementId: string): Promise<PaiementAVerifier | null>;
+  /** Ce qu'il faut pour écrire au patient. Null s'il n'a pas d'adresse e-mail (compte par téléphone seul). */
+  lireInfosEmailPaiement(paiementId: string): Promise<(InfosEmailPaiement & { email: string }) | null>;
   enregistrerDecisionPaiement(paiementId: string, statut: "verifie" | "rejete", adminId: string, quand: Date): Promise<void>;
   creerCredit(patientId: string, origine: "annulation_patient_24h", rendezVousOrigineId: string): Promise<void>;
   /** Journal d'audit : jamais de nom, téléphone ni motif dans `details`. */

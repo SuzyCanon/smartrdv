@@ -12,6 +12,8 @@ import { ReservationController } from "./api/reservation.controller.js";
 import { ServicePaiementsAdmin } from "./application/service-paiements-admin.js";
 import { ServiceReservation } from "./application/service-reservation.js";
 import { HORLOGE, type Horloge } from "../commun/horloge.module.js";
+import { ENVOYEUR_EMAIL } from "../notifications/notifications.module.js";
+import type { EnvoyeurEmail } from "./ports/index.js";
 
 @Module({
   controllers: [ReservationController, AdminPaiementsController],
@@ -21,8 +23,9 @@ import { HORLOGE, type Horloge } from "../commun/horloge.module.js";
     { provide: LecturesAdminPostgres, inject: [POOL], useFactory: (pool: pg.Pool) => new LecturesAdminPostgres(pool) },
     {
       provide: ServicePaiementsAdmin,
-      inject: [POOL, HORLOGE],
-      useFactory: (pool: pg.Pool, horloge: Horloge) => new ServicePaiementsAdmin(new DepotReservationPostgres(pool), horloge),
+      inject: [POOL, HORLOGE, ENVOYEUR_EMAIL],
+      useFactory: (pool: pg.Pool, horloge: Horloge, email: EnvoyeurEmail) =>
+        new ServicePaiementsAdmin(new DepotReservationPostgres(pool), horloge, email),
     },
     { provide: LecturesRendezVousPostgres, inject: [POOL], useFactory: (pool: pg.Pool) => new LecturesRendezVousPostgres(pool) },
     {

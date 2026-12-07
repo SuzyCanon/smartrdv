@@ -8,11 +8,14 @@ import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { HORLOGE, type Horloge } from "../src/commun/horloge.module.js";
+import { EnvoyeurEmailJournal } from "../src/notifications/envoyeur-email-journal.js";
+import { ENVOYEUR_EMAIL } from "../src/notifications/notifications.module.js";
 import { type BaseDeTest, baseDeTest } from "./aide-base.js";
 
 let base: BaseDeTest;
 let app: INestApplication;
 let adresse: string;
+let emails: EnvoyeurEmailJournal;
 
 // « Maintenant » : le 1er décembre 2026 à 10 h, heure du Cameroun.
 const MAINTENANT = new Date("2026-12-01T10:00:00+01:00");
@@ -34,7 +37,7 @@ beforeAll(async () => {
   await base.db.query(`
     INSERT INTO utilisateur (id, cognito_sub, role, telephone, email) VALUES
       ('${ids.admin}',  'sub-admin',  'admin',   NULL,            'admin@exemple.test'),
-      ('${ids.awa}',    'sub-awa',    'patient', '+237650000101', NULL),
+      ('${ids.awa}',    'sub-awa',    'patient', '+237650000101', 'awa@exemple.test'),
       ('${ids.brice}',  'sub-brice',  'patient', '+237650000102', NULL),
       ('${ids.carine}', 'sub-carine', 'medecin', '+237690000003', NULL);
     INSERT INTO patient (utilisateur_id, prenom, nom, consentement_le, consentement_version) VALUES
@@ -64,6 +67,7 @@ beforeAll(async () => {
   await app.listen(0);
   adresse = await app.getUrl();
   app.get<Horloge>(HORLOGE).maintenant = () => MAINTENANT;
+  emails = app.get<EnvoyeurEmailJournal>(ENVOYEUR_EMAIL);
 });
 
 afterAll(async () => {
@@ -111,13 +115,19 @@ describe("paiements à vérifier", () => {
   it("valider : paiement vérifié, rendez-vous confirmé, décision au journal", async () => {
     const r = await appel("POST", `/admin/paiements/${paiement(1)}/validation`, ids.admin);
     expect(r.statut).toBe(200);
-    expect(r.corps).toEqual({ statutPaiement: "verifie", statutRendezVous: "confirme" });
+    expect(r.corps).toEqual({ statutPaiement: "verifie", statutRendezVous: "confirme", emailEnvoye: true });
 
     const { rows } = await base.db.query("SELECT verifie_par, verifie_le FROM paiement_frais WHERE id = $1", [paiement(1)]);
     expect(rows[0].verifie_par).toBe(ids.admin);
     expect(rows[0].verifie_le).toEqual(MAINTENANT);
     const journal = await base.db.query("SELECT acteur_id, cible_id, details FROM journal_audit WHERE action = 'paiement.verifier'");
     expect(journal.rows).toEqual([{ acteur_id: ids.admin, cible_id: paiement(1), details: { rendezVousId: rdv(1) } }]);
+  });
+
+  it("valider : Awa reçoit un e-mail de confirmation", () => {
+    expect(emails.envoyes).toHaveLength(1);
+    expect(emails.envoyes[0]!.destinataire).toBe("awa@exemple.test");
+    expect(emails.envoyes[0]!.sujet).toBe("Rendez-vous confirmé : Dr Carine Mbarga, jeudi 10 décembre 2026 à 08:00");
   });
 
   it("refuse une deuxième décision sur le même paiement (409)", async () => {
@@ -128,7 +138,9 @@ describe("paiements à vérifier", () => {
 
   it("refuser : paiement rejeté et créneau de nouveau libre", async () => {
     const r = await appel("POST", `/admin/paiements/${paiement(2)}/refus`, ids.admin);
-    expect(r.corps).toEqual({ statutPaiement: "rejete", statutRendezVous: "paiement_rejete" });
+    // Brice n'a pas d'adresse e-mail : la décision est enregistrée, mais aucun e-mail ne part.
+    expect(r.corps).toEqual({ statutPaiement: "rejete", statutRendezVous: "paiement_rejete", emailEnvoye: false });
+    expect(emails.envoyes).toHaveLength(1);
 
     const fiche = await fetch(`${adresse}/medecins/${ids.carine}`).then((x) => x.json());
     expect(JSON.stringify(fiche)).toContain(creneau(2));

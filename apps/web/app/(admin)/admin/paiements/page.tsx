@@ -32,9 +32,9 @@ function ilYa(iso: string) {
 export default async function PaiementsAVerifier({
   searchParams,
 }: {
-  searchParams: Promise<{ statut?: string; id?: string; fait?: string }>;
+  searchParams: Promise<{ statut?: string; id?: string; fait?: string; email?: string }>;
 }) {
-  const { statut: statutDemande, id, fait } = await searchParams;
+  const { statut: statutDemande, id, fait, email } = await searchParams;
   const statut = ONGLETS.some((o) => o.statut === statutDemande) ? (statutDemande as StatutPaiement) : "a_verifier";
 
   const reponse = await appelApi<{ paiements: PaiementAdmin[]; indicateurs: IndicateursPaiements }>(
@@ -53,6 +53,13 @@ export default async function PaiementsAVerifier({
 
       {fait === "valide" && <p className="succes">Paiement validé : le rendez-vous est confirmé.</p>}
       {fait === "refuse" && <p className="info">Paiement refusé : le créneau est de nouveau libre.</p>}
+      {fait && email === "oui" && <p className="info">Le patient a reçu un e-mail avec le résultat.</p>}
+      {fait && email === "non" && (
+        <p className="erreur">
+          Aucun e-mail n&apos;a pu être envoyé au patient (pas d&apos;adresse e-mail, ou envoi en échec). Prévenez-le par
+          téléphone.
+        </p>
+      )}
 
       {!reponse.ok ? (
         <p className="erreur">{reponse.message}</p>

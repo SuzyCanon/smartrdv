@@ -25,14 +25,15 @@ SELECT setval(pg_get_serial_sequence('specialite', 'id'), (SELECT max(id) FROM s
 INSERT INTO utilisateur (id, cognito_sub, role, telephone, email) VALUES
   ('00000000-0000-4000-8000-0000000000a1', 'demo-awa',    'patient', '+237650000101', 'awa@exemple.test'),
   ('00000000-0000-4000-8000-0000000000a2', 'demo-brice',  'patient', '+237650000102', 'brice@exemple.test'),
-  ('00000000-0000-4000-8000-0000000000a3', 'demo-chantal','patient', '+237650000103', NULL),
-  ('00000000-0000-4000-8000-0000000000a4', 'demo-herve',  'patient', '+237650000104', NULL),
+  ('00000000-0000-4000-8000-0000000000a3', 'demo-chantal','patient', '+237650000103', 'chantal@exemple.test'),
+  ('00000000-0000-4000-8000-0000000000a4', 'demo-herve',  'patient', '+237650000104', 'herve@exemple.test'),
   ('00000000-0000-4000-8000-0000000000c1', 'demo-carine', 'medecin', '+237690000201', NULL),
   ('00000000-0000-4000-8000-0000000000c2', 'demo-paul',   'medecin', '+237690000202', NULL),
   ('00000000-0000-4000-8000-0000000000c3', 'demo-mireille','medecin','+237690000203', NULL),
   ('00000000-0000-4000-8000-0000000000c4', 'demo-ibrahim','medecin', '+237690000204', NULL),
   ('00000000-0000-4000-8000-0000000000d1', 'demo-admin',  'admin',   NULL,            'admin@exemple.test')
-ON CONFLICT (id) DO NOTHING;
+-- Un compte gardé (cité dans le journal d'audit) reçoit quand même la bonne adresse e-mail de démo.
+ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email;
 
 INSERT INTO patient (utilisateur_id, prenom, nom, consentement_le, consentement_version) VALUES
   ('00000000-0000-4000-8000-0000000000a1', 'Awa', 'Démo', now(), 'v1'),
