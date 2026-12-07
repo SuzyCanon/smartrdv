@@ -1,9 +1,8 @@
 import { DELAI_ANNULATION_AVEC_CREDIT_HEURES } from "@smartrdv/shared";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { BoutonAnnuler } from "../../../components/BoutonAnnuler";
 import { Statut } from "../../../components/Statut";
-import { appelApi } from "../../../lib/api";
+import { appelApi, exigerPatient } from "../../../lib/api";
 import { formatJourHeure } from "../../../lib/format";
 import type { RendezVous } from "../../../lib/types";
 
@@ -13,7 +12,7 @@ const ACTIFS = new Set(["en_attente_paiement", "paiement_a_verifier", "confirme"
 export default async function MesRendezVous({ searchParams }: { searchParams: Promise<{ annule?: string }> }) {
   const { annule } = await searchParams;
   const reponse = await appelApi<{ rendezVous: RendezVous[]; creditsDisponibles: number }>("/rendez-vous", { patient: true });
-  if (!reponse.ok && reponse.statut === 401) redirect("/demo?retour=/mes-rendez-vous");
+  exigerPatient(reponse, "/mes-rendez-vous");
   if (!reponse.ok) return <p className="erreur">{reponse.message}</p>;
 
   const { rendezVous, creditsDisponibles } = reponse.donnees;

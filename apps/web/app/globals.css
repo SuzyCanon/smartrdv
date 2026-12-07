@@ -65,7 +65,7 @@ h3 { font-size: 15px; margin: 0 0 6px; font-family: inherit; font-weight: 700; }
 .avertissement { background: var(--ambre-clair); color: var(--ambre); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
 
 /* ---------- Formulaires ---------- */
-.recherche, .reservation, .paiement form, .demo { display: grid; gap: 16px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 20px; margin-top: 16px; }
+.recherche, .reservation, .paiement form, .demo, .formulaire { display: grid; gap: 16px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 18px; padding: 20px; margin-top: 16px; }
 .champ { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
 select, input, textarea { font: inherit; font-size: 15px; font-weight: 400; min-height: 48px; padding: 10px 14px; border: 1px solid var(--bordure-champ); border-radius: 12px; background: var(--carte); color: var(--encre); width: 100%; }
 textarea { min-height: 0; }
@@ -188,3 +188,8 @@ summary { cursor: pointer; font-weight: 700; }
   .indicateur strong { font-size: 22px; }
   .indicateur .libelle, .indicateur span { font-size: 12px; }
 }
+
+/* Boutons « Se déconnecter » (dans un petit formulaire, pour que la déconnexion ne soit pas un simple lien). */
+.entete-interieur > form { margin-left: auto; }
+button.bouton-ciel { border: 0; }
+button.lien { background: none; border: 0; padding: 0; min-height: 0; color: var(--sarcelle-fonce); font-weight: 600; font-size: 14px; }

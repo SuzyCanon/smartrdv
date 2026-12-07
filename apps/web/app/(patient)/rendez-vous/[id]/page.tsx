@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { FormulairePaiement } from "../../../../components/FormulairePaiement";
 import { Statut } from "../../../../components/Statut";
-import { appelApi } from "../../../../lib/api";
+import { appelApi, exigerPatient } from "../../../../lib/api";
 import { formatHeure, formatJourHeure } from "../../../../lib/format";
 import type { RendezVous } from "../../../../lib/types";
 
@@ -10,7 +10,7 @@ import type { RendezVous } from "../../../../lib/types";
 export default async function PageRendezVous({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const rdv = await appelApi<RendezVous>(`/rendez-vous/${encodeURIComponent(id)}`, { patient: true });
-  if (!rdv.ok && rdv.statut === 401) redirect("/demo");
+  exigerPatient(rdv, `/rendez-vous/${id}`);
   if (!rdv.ok && (rdv.statut === 404 || rdv.statut === 400)) notFound();
   if (!rdv.ok) return <p className="erreur">{rdv.message}</p>;
   const r = rdv.donnees;

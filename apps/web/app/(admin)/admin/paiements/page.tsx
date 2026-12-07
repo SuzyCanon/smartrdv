@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { VerificationPaiement } from "../../../../components/admin/VerificationPaiement";
-import { appelApi } from "../../../../lib/api";
+import { appelApi, exigerAdmin } from "../../../../lib/api";
 import { formatFcfa, formatHeure, formatJourHeure } from "../../../../lib/format";
 import type { IndicateursPaiements, PaiementAdmin, StatutPaiement } from "../../../../lib/types";
 
@@ -41,7 +40,7 @@ export default async function PaiementsAVerifier({
     `/admin/paiements?statut=${statut}`,
     { admin: true },
   );
-  if (!reponse.ok && reponse.statut === 401) redirect("/admin/demo");
+  exigerAdmin(reponse);
 
   return (
     <>

@@ -6,7 +6,7 @@
 ### =====================================================================
 
 @api = http://localhost:3000
-# Patients de démonstration (identification provisoire, en attendant la vraie connexion)
+# Patients de démonstration (mode démo AUTH_MODE=demo : local seulement, refusé en production)
 @awa = 00000000-0000-4000-8000-0000000000a1
 @brice = 00000000-0000-4000-8000-0000000000a2
 @carine = 00000000-0000-4000-8000-0000000000c1

@@ -53,3 +53,19 @@ export const demandeReservation = z.object({
   utiliserCredit: z.boolean().default(false),
 });
 export type DemandeReservation = z.infer<typeof demandeReservation>;
+
+/** Version des conditions d'utilisation acceptées à l'inscription (RGPD : on garde la preuve du consentement). */
+export const VERSION_CONDITIONS = "v1";
+
+/** Ce que le patient remplit à sa première connexion (son e-mail vient de Cognito, déjà vérifié). */
+export const inscriptionPatient = z.object({
+  prenom: z.string().trim().min(1, "Indiquez votre prénom").max(60),
+  nom: z.string().trim().min(1, "Indiquez votre nom").max(60),
+  telephone: telephoneCameroun.optional(),
+  consentement: z.literal(true, "Vous devez accepter les conditions d'utilisation"),
+});
+export type InscriptionPatient = z.infer<typeof inscriptionPatient>;
+
+/** Ce que le site envoie à l'API pour l'inscription : la saisie + le jeton d'identité Cognito (qui porte l'e-mail vérifié). */
+export const demandeInscriptionPatient = inscriptionPatient.extend({ jetonIdentite: z.string().min(1).max(8000) });
+export type DemandeInscriptionPatient = z.infer<typeof demandeInscriptionPatient>;

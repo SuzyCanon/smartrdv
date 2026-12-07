@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   demandeReservation,
+  inscriptionPatient,
   rechercheMedecins,
   referenceTransaction,
   saisiePaiement,
@@ -73,5 +74,23 @@ describe("demande de réservation", () => {
       operateur: "orange",
       reference: "PP241201.0930.B1",
     });
+  });
+});
+
+describe("inscription d'un patient", () => {
+  const base = { prenom: " Nadia ", nom: "Essomba", consentement: true };
+
+  it("accepte prénom + nom + consentement, et nettoie les espaces", () => {
+    expect(inscriptionPatient.parse(base)).toEqual({ prenom: "Nadia", nom: "Essomba", consentement: true });
+  });
+
+  it("le téléphone est facultatif mais doit être camerounais", () => {
+    expect(inscriptionPatient.parse({ ...base, telephone: "+237 650 00 01 99" }).telephone).toBe("+237650000199");
+    expect(inscriptionPatient.safeParse({ ...base, telephone: "12" }).success).toBe(false);
+  });
+
+  it("refuse sans consentement (RGPD) ou sans nom", () => {
+    expect(inscriptionPatient.safeParse({ ...base, consentement: false }).success).toBe(false);
+    expect(inscriptionPatient.safeParse({ ...base, nom: "  " }).success).toBe(false);
   });
 });

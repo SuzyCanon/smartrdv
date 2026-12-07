@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { modeConnexion } from "../../../lib/connexion";
 import { choisirPatientDemo } from "../../actions";
 
 /**
@@ -11,7 +12,7 @@ const PATIENTS_DEMO = [
 ];
 
 export default async function Demo({ searchParams }: { searchParams: Promise<{ retour?: string }> }) {
-  if (process.env.NODE_ENV === "production") notFound();
+  if (modeConnexion() !== "demo") notFound();
   const { retour } = await searchParams;
   return (
     <section>

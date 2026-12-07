@@ -35,8 +35,9 @@ Sans Docker, les tests d'intégration peuvent utiliser un PostgreSQL installé s
 Le guide pas à pas (Windows + VS Code) est dans [docs/tester-en-local.md](docs/tester-en-local.md) :
 base PostgreSQL dans Docker, données de démonstration (`db:demo`), démarrage de l'API et demandes d'essai (`apps/api/essais.http`).
 
-⚠️ Tant que la connexion (Amazon Cognito) n'est pas branchée, l'API reconnaît le patient grâce à l'en-tête
-`x-patient-id`. Ce mode provisoire est **bloqué en production** (`NODE_ENV=production`).
+Connexion : en local, le **mode démo** (`AUTH_MODE=demo`, par défaut) permet de tester sans compte AWS ;
+il est **interdit en production**. La vraie connexion passe par Amazon Cognito (`AUTH_MODE=cognito`) :
+voir [docs/aws-cognito.md](docs/aws-cognito.md) pour ce qu'il faut régler chez Amazon.
 
 ## Contrôles automatiques (CI)
 
