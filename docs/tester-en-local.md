@@ -141,6 +141,26 @@ Pour essayer :
 L'écran admin affiche aussi « Le patient a reçu un e-mail avec le résultat », ou un message rouge si le patient
 n'a pas d'adresse e-mail (compte par téléphone seul) : il faut alors le prévenir par téléphone.
 
+## 10. Voir l'e-mail de rappel et confirmer sa présence
+
+24 h avant un rendez-vous confirmé, le patient reçoit un e-mail de rappel avec un lien « Je confirme ma présence »
+(c'est lui qui remplace le SMS « OUI » pendant le pilote). L'API vérifie toutes les 15 minutes s'il y a des rappels à envoyer.
+
+Les données de démo contiennent un rendez-vous confirmé de Brice dans 20 h, chez le Dr Ngono. Pour ne pas attendre 15 minutes :
+
+```powershell
+pnpm build                                     # après le git pull
+pnpm --filter @smartrdv/api db:migrer          # ajoute les colonnes du rappel
+pnpm --filter @smartrdv/api db:demo
+pnpm --filter @smartrdv/api rappels:envoyer    # envoie tout de suite les rappels dus
+```
+
+L'e-mail s'affiche dans ce terminal. Copiez le lien `http://localhost:3001/confirmer/…` dans le navigateur
+(l'API et le site doivent tourner), puis cliquez sur « Je confirme ma présence ».
+Relancez `rappels:envoyer` : il répond `Rappels envoyés : 0`, car un rappel ne part jamais deux fois.
+
+Pour de vrais e-mails (test en ligne ou production), voir `docs/amazon-ses-production.md`.
+
 ## Problèmes fréquents
 
 - `DATABASE_URL manquante` : le fichier `apps/api/.env` n'existe pas (voir l'étape 5).

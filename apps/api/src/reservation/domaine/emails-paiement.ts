@@ -38,7 +38,7 @@ export function emailPaiementValide(i: InfosEmailPaiement) {
       `  Date    : ${dateEnClair(i.debut)}`,
       `  Adresse : ${i.adresseCabinet}, ${i.ville}`,
       "",
-      "La veille, vous recevrez un SMS : répondez OUI pour confirmer votre présence.",
+      "La veille, vous recevrez un e-mail de rappel : cliquez sur le lien pour confirmer votre présence.",
       "Un empêchement ? Annulez plus de 24 h avant dans « Mes rendez-vous » : les frais deviennent un crédit pour un prochain rendez-vous.",
       "",
       "L'équipe SmartRDV",

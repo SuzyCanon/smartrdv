@@ -22,7 +22,7 @@ describe("e-mails après la vérification du paiement", () => {
     expect(texte).toContain("Bonjour Awa,");
     expect(texte).toContain("500 FCFA (MTN Mobile Money, référence MP241201.0745.A1)");
     expect(texte).toContain("Bastos, rue 1.750, Yaoundé");
-    expect(texte).toContain("répondez OUI");
+    expect(texte).toContain("confirmer votre présence");
   });
 
   it("paiement refusé : dit que le créneau est libéré et ce que le patient peut faire", () => {
