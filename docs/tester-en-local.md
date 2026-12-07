@@ -123,6 +123,23 @@ Cochez les 4 points pour activer « Valider le paiement », ou cliquez sur « Re
 Astuce : réservez avec Awa côté patient, saisissez une référence, puis validez-la ici : son rendez-vous passe à « Confirmé ».
 Pour remettre les données de départ : relancez `pnpm --filter @smartrdv/api db:demo`.
 
+## 9. Voir l'e-mail envoyé au patient après la décision
+
+Quand vous validez ou refusez un paiement, le patient reçoit un e-mail avec le résultat :
+« Rendez-vous confirmé » (médecin, date, adresse) ou « Paiement non trouvé » (et ce qu'il peut faire).
+
+En local, **aucun e-mail ne part vraiment** : il s'affiche dans le terminal où tourne l'API
+(le premier terminal), sous la ligne `[E-mail (mode journal, rien n'est envoyé)]`.
+C'est le réglage `EMAIL_MODE=journal` du fichier `apps/api/.env` (c'est aussi la valeur par défaut hors production).
+
+Pour essayer :
+1. après le `git pull`, refaites les étapes du début de la section 8 (dont `db:demo` : Chantal et Hervé ont maintenant une adresse e-mail de démo) ;
+2. dans l'écran admin, validez le paiement de Chantal ou refusez celui d'Hervé ;
+3. regardez le terminal de l'API : l'e-mail complet y est écrit.
+
+L'écran admin affiche aussi « Le patient a reçu un e-mail avec le résultat », ou un message rouge si le patient
+n'a pas d'adresse e-mail (compte par téléphone seul) : il faut alors le prévenir par téléphone.
+
 ## Problèmes fréquents
 
 - `DATABASE_URL manquante` : le fichier `apps/api/.env` n'existe pas (voir l'étape 5).

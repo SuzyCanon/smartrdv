@@ -15,3 +15,8 @@ reason = "minimatch (gravité moyenne) : utilisé seulement par Testcontainers p
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-15
 reason = "minimatch 9 (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production (décision du 4 déc. 2026)"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-15
+reason = "glob 10 (gravité moyenne) : utilisé seulement par Testcontainers pendant les tests, jamais en production ; la correction demande glob 14 (décision du 7 déc. 2026)"

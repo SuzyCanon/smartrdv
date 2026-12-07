@@ -168,6 +168,34 @@ class TransactionPostgres implements TransactionReservation {
       : null;
   }
 
+  async lireInfosEmailPaiement(paiementId: string) {
+    const resultat = await this.client.query(
+      `SELECT u.email, p.prenom, m.prenom AS medecin_prenom, m.nom AS medecin_nom, m.adresse_cabinet, m.ville,
+              c.debut, pf.operateur, pf.reference
+         FROM paiement_frais pf
+         JOIN rendez_vous rv ON rv.id = pf.rendez_vous_id
+         JOIN creneau c      ON c.id = rv.creneau_id
+         JOIN medecin m      ON m.utilisateur_id = c.medecin_id
+         JOIN patient p      ON p.utilisateur_id = rv.patient_id
+         JOIN utilisateur u  ON u.id = rv.patient_id
+        WHERE pf.id = $1 AND u.email IS NOT NULL AND u.supprime_le IS NULL`,
+      [paiementId],
+    );
+    const ligne = resultat.rows[0];
+    return ligne
+      ? {
+          email: ligne.email as string,
+          prenom: ligne.prenom as string,
+          medecin: `Dr ${ligne.medecin_prenom} ${ligne.medecin_nom}`,
+          adresseCabinet: ligne.adresse_cabinet as string,
+          ville: ligne.ville as string,
+          debut: ligne.debut as Date,
+          operateur: ligne.operateur as "mtn" | "orange",
+          reference: ligne.reference as string,
+        }
+      : null;
+  }
+
   async enregistrerDecisionPaiement(paiementId: string, statut: "verifie" | "rejete", adminId: string, quand: Date) {
     await this.client.query("UPDATE paiement_frais SET statut = $2, verifie_par = $3, verifie_le = $4 WHERE id = $1", [
       paiementId,

@@ -20,13 +20,15 @@ export async function deciderPaiement(_etat: EtatDecision, formulaire: FormData)
   }
 
   const chemin = `/admin/paiements/${encodeURIComponent(paiementId)}/${decision === "valider" ? "validation" : "refus"}`;
-  const reponse = await appelApi(chemin, { methode: "POST", admin: true });
+  const reponse = await appelApi<{ emailEnvoye: boolean }>(chemin, { methode: "POST", admin: true });
   if (!reponse.ok) {
     if (reponse.statut === 401) redirect("/admin/demo");
     return { erreur: reponse.message };
   }
   revalidatePath("/admin/paiements");
-  redirect(`/admin/paiements?fait=${decision === "valider" ? "valide" : "refuse"}`);
+  // « email=non » : le patient n'a pas d'adresse e-mail, ou l'envoi a échoué. L'admin doit le prévenir autrement.
+  const email = reponse.donnees.emailEnvoye ? "oui" : "non";
+  redirect(`/admin/paiements?fait=${decision === "valider" ? "valide" : "refuse"}&email=${email}`);
 }
 
 /** Mode démo : « se connecter » comme l'admin de démonstration (refusé en production). */
