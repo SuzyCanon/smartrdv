@@ -170,18 +170,9 @@ Pour revenir au mode démo, remettez `AUTH_MODE=demo` des deux côtés.
 
 ### 7 a. Acheter le domaine `smart-rdv.com`
 
-Choisi le 7 déc. 2026 (`smartrdv.com` était déjà pris). Le registre .com n'en a aucune fiche, il est donc
-*probablement* libre : le vendeur le confirmera au moment de payer. Achetez-le **au nom de la société**.
-
-- **Route 53** (le service de domaines d'Amazon) : console AWS > Route 53 > « Enregistrer un domaine ».
-  - Avantages : tout est dans le même compte. Amazon ajoute lui-même les lignes DNS (le « carnet d'adresses »
-    d'Internet) pour SES et pour les certificats, donc moins d'erreurs.
-  - Inconvénients : environ 15 $ par an + 0,50 $ par mois pour la zone DNS ; tout repose sur un seul fournisseur ;
-    console surtout en anglais.
-- **Un vendeur comme OVH ou Gandi** : interface en français, parfois moins cher, mais les lignes DNS sont à recopier à la main.
-
-Activez le **renouvellement automatique** et le **verrouillage du transfert** : un domaine perdu, c'est le site et
-les e-mails perdus.
+Choisi le 7 déc. 2026 (`smartrdv.com` était déjà pris), acheté chez **Porkbun**. L'achat, la sécurité du compte et
+**tous les enregistrements DNS** à saisir (SES, certificat, adresses de connexion) sont expliqués pas à pas dans
+[domaine-porkbun.md](domaine-porkbun.md).
 
 ### 7 b. Les adresses de production
 
@@ -191,7 +182,7 @@ les e-mails perdus.
 | `https://connexion.smart-rdv.com` | les pages de connexion Cognito des patients |
 | `https://admin.smart-rdv.com` | l'espace admin (adresse séparée, se réglera avec l'hébergement) |
 | `https://connexion-equipe.smart-rdv.com` | les pages de connexion Cognito de l'équipe |
-| `noreply@smart-rdv.com` | l'expéditeur des e-mails (SES) |
+| `rdv@smart-rdv.com` | l'expéditeur des e-mails (SES), réponses vers `support@smart-rdv.com` |
 
 Chaque annuaire a besoin de **son propre** sous-domaine de connexion. Pour un sous-domaine à vous, Cognito demande :
 un **certificat** (ACM, *AWS Certificate Manager*, gratuit) créé dans la région **us-east-1 (Virginie)**, même si

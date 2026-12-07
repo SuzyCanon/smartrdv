@@ -64,7 +64,7 @@ function reglages(espace: Espace) {
   const site = variable("SITE_URL").replace(/\/$/, "");
   return {
     ...e,
-    domaine: variable(`${e.prefixe}_DOMAINE`).replace(/\/$/, ""), // ex. https://connexion.smartrdv.cm
+    domaine: variable(`${e.prefixe}_DOMAINE`).replace(/\/$/, ""), // ex. https://connexion.smart-rdv.com
     clientId: variable(`${e.prefixe}_CLIENT_ID`),
     clientSecret: variable(`${e.prefixe}_CLIENT_SECRET`),
     site,
